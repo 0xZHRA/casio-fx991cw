@@ -1,0 +1,14 @@
+{
+  "name": "casio-fx991cw",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exact Casio fx-991CW ClassWiz scientific calculator web app (Cloud Run Starter Tier ready)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/verify-math.mjs"
+  }
+}

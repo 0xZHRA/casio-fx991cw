@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#141517">
+  <meta name="description" content="Exact Casio fx-991CW ClassWiz scientific calculator replica for Electrical Engineering">
+  <title>Casio fx-991CW</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Discreet outer-backdrop utility strip -->
+  <div class="utility-strip" aria-label="App Utilities">
+    <button type="button" class="util-btn" id="util-copy" title="Copy Result (Ctrl+C)" aria-label="Copy Result">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    </button>
+    <button type="button" class="util-btn" id="util-sound" title="Toggle Key Click Sound" aria-label="Toggle Sound">
+      <svg id="util-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="util-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <button type="button" class="util-btn" id="util-help" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+      <span class="util-q">?</span>
+    </button>
+  </div>
+
+  <!-- Copy toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Viewport scale stage -->
+  <div class="calc-stage" id="calc-stage">
+    <main class="calculator" id="calculator" aria-label="Casio fx-991CW Scientific Calculator">
+      <div class="chassis-outer">
+        <div class="chassis-inner">
+          <!-- Subtle top housing edge notches matching real casing -->
+          <div class="case-notch case-notch-l" aria-hidden="true"></div>
+          <div class="case-notch case-notch-r" aria-hidden="true"></div>
+
+          <!-- Upper Bezel: Brand, Solar Panel, LCD, ClassWiz -->
+          <section class="upper-bezel">
+            <div class="bezel-top">
+              <div class="brand-block">
+                <svg class="casio-logo" viewBox="0 0 132 24" aria-label="CASIO">
+                  <text x="0" y="20" fill="#d0d2d5" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="23" letter-spacing="1.5">CASIO</text>
+                </svg>
+                <div class="model-name">fx-991CW</div>
+              </div>
+              <div class="solar-bezel" title="Solar Cell">
+                <div class="solar-panel">
+                  <span class="solar-cell"></span>
+                  <span class="solar-cell"></span>
+                  <span class="solar-cell"></span>
+                  <span class="solar-cell"></span>
+                  <div class="solar-sheen"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Tone Grayscale Reflective Dot-Matrix LCD -->
+            <div class="lcd-bezel">
+              <div class="lcd-glass" id="lcd-glass">
+                <div class="lcd-screen" id="lcd-screen" data-powered="true">
+                  <!-- Annunciator Status Bar -->
+                  <div class="lcd-status" id="lcd-status">
+                    <div class="status-left">
+                      <span class="ind ind-s" id="ind-shift">S</span>
+                      <span class="ind ind-box" id="ind-math" title="MathI/MathO">√</span>
+                      <span class="ind ind-box" id="ind-angle">D</span>
+                      <span class="ind ind-tag" id="ind-numfmt" hidden>FIX</span>
+                      <span class="ind ind-tag" id="ind-eng" hidden>E</span>
+                      <span class="ind ind-tag" id="ind-cmplx" hidden>i</span>
+                      <span class="ind ind-box" id="ind-base" hidden>D</span>
+                      <span class="ind ind-tag" id="ind-stat" hidden></span>
+                      <span class="ind ind-tag" id="ind-mem" hidden>M</span>
+                    </div>
+                    <div class="status-right">
+                      <span class="ind ind-mode" id="ind-app"></span>
+                      <span class="ind ind-scroll" id="ind-up" hidden>▲</span>
+                      <span class="ind ind-scroll" id="ind-down" hidden>▼</span>
+                      <span class="ind ind-busy" id="ind-busy" hidden>●</span>
+                      <span class="ind ind-solar" id="ind-solar" title="Solar powered">
+                        <svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor">
+                          <circle cx="6" cy="6" r="2.2"></circle>
+                          <path d="M6 .8v1.6M6 9.6v1.6M.8 6h1.6M9.6 6h1.6M2.3 2.3l1.1 1.1M8.6 8.6l1.1 1.1M9.7 2.3L8.6 3.4M3.4 8.6L2.3 9.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"></path>
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                  <!-- Main Dynamic LCD Canvas -->
+                  <div class="lcd-body" id="lcd-body"></div>
+                  <!-- Bottom subtle context hints / soft bar -->
+                  <div class="lcd-off-overlay" id="lcd-off-overlay" hidden>
+                    <div class="off-logo">CASIO</div>
+                  </div>
+                </div>
+                <div class="lcd-pixel-grid" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="classwiz-mark">CLASSWIZ</div>
+          </section>
+
+          <!-- Keypad -->
+          <section class="keypad" id="keypad" aria-label="Calculator Keypad">
+
+            <!-- Zone 1 + Zone 2: Top Nav Cluster + Menu/Modifier Row -->
+            <div class="nav-zone">
+              <!-- Left 2x2: ON, HOME, SETTINGS, BACK -->
+              <div class="sys-col">
+                <div class="key-slot key-slot-sys">
+                  <span class="key-top-label">ON</span>
+                  <button type="button" class="kbtn kbtn-sys kbtn-on" data-key="ON" aria-label="ON">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                      <path d="M12 3v8"></path>
+                      <path d="M6.8 6.8a7.4 7.4 0 1 0 10.4 0"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="key-slot key-slot-sys">
+                  <span class="key-top-label">HOME</span>
+                  <button type="button" class="kbtn kbtn-sys" data-key="HOME" aria-label="HOME">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+                      <path d="M4 11.2L12 4.5l8 6.7V19a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 19z"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="key-slot key-slot-sys">
+                  <span class="key-top-label">SETTINGS</span>
+                  <button type="button" class="kbtn kbtn-sys" data-key="SETTINGS" aria-label="SETTINGS">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <line x1="4" y1="7" x2="20" y2="7"></line>
+                      <circle cx="9" cy="7" r="2" fill="#232427"></circle>
+                      <line x1="4" y1="12" x2="20" y2="12"></line>
+                      <circle cx="15" cy="12" r="2" fill="#232427"></circle>
+                      <line x1="4" y1="17" x2="20" y2="17"></line>
+                      <circle cx="10" cy="17" r="2" fill="#232427"></circle>
+                    </svg>
+                  </button>
+                </div>
+                <div class="key-slot key-slot-sys">
+                  <span class="key-top-label key-top-empty"></span>
+                  <button type="button" class="kbtn kbtn-sys" data-key="BACK" aria-label="BACK" title="Back (Esc)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 14L5 10l4-4"></path>
+                      <path d="M5 10h9a5 5 0 0 1 0 10h-2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Center D-Pad: ▲, ◄, OK, ►, ▼ -->
+              <div class="dpad-cluster" role="group" aria-label="Navigation Pad">
+                <button type="button" class="kbtn kbtn-dpad dpad-up" data-key="UP" aria-label="Up">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 15l6-6 6 6"></path>
+                  </svg>
+                </button>
+                <button type="button" class="kbtn kbtn-dpad dpad-left" data-key="LEFT" aria-label="Left">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 6l-6 6 6 6"></path>
+                  </svg>
+                </button>
+                <button type="button" class="kbtn kbtn-dpad dpad-ok" data-key="OK" aria-label="OK">OK</button>
+                <button type="button" class="kbtn kbtn-dpad dpad-right" data-key="RIGHT" aria-label="Right">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 6l6 6-6 6"></path>
+                  </svg>
+                </button>
+                <button type="button" class="kbtn kbtn-dpad dpad-down" data-key="DOWN" aria-label="Down">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9l6 6 6-6"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Right Vertical Page Rocker: ▲▲ / ▼▼ -->
+              <div class="pg-rocker-wrap">
+                <div class="pg-rocker">
+                  <button type="button" class="kbtn kbtn-pg pg-up" data-key="PGUP" aria-label="Page Up" title="Page Up">
+                    <svg viewBox="0 0 24 24" width="16" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 12l6-6 6 6"></path>
+                      <path d="M6 19l6-6 6 6"></path>
+                    </svg>
+                  </button>
+                  <span class="pg-divider" aria-hidden="true"></span>
+                  <button type="button" class="kbtn kbtn-pg pg-down" data-key="PGDN" aria-label="Page Down" title="Page Down">
+                    <svg viewBox="0 0 24 24" width="16" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 5l6 6 6-6"></path>
+                      <path d="M6 12l6 6 6-6"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Zone 2: Menu / Modifier Row (straddles D-pad ▼) -->
+            <div class="mod-row">
+              <div class="key-slot key-slot-mod">
+                <span class="shift-label-top">SHIFT</span>
+                <button type="button" class="kbtn kbtn-shift" data-key="SHIFT" aria-label="SHIFT">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
+                    <path d="M12 4l7.5 8.2h-4.4V20H8.9v-7.8H4.5z"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="key-slot key-slot-mod">
+                <span class="key-top-label">VARIABLE</span>
+                <button type="button" class="kbtn kbtn-func" data-key="VARIABLE" aria-label="VARIABLE">
+                  <span class="var-glyph">
+                    <svg viewBox="0 0 30 18" width="24" height="14">
+                      <path d="M2 6h7M6.5 3.5L9 6l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                      <path d="M9 12H2M4.5 9.5L2 12l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                      <rect x="11.5" y="2.2" width="16.5" height="13.6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+                      <text x="19.7" y="12.5" text-anchor="middle" fill="currentColor" font-family="'Times New Roman', serif" font-style="italic" font-size="12">x</text>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-mod">
+                <span class="key-top-label">FUNCTION</span>
+                <button type="button" class="kbtn kbtn-func" data-key="FUNCTION" aria-label="FUNCTION">
+                  <span class="fx-glyph">f(x)</span>
+                </button>
+              </div>
+              <div class="mod-dpad-spacer" aria-hidden="true"></div>
+              <div class="key-slot key-slot-mod">
+                <span class="key-top-label">CATALOG</span>
+                <button type="button" class="kbtn kbtn-func" data-key="CATALOG" aria-label="CATALOG">
+                  <svg viewBox="0 0 26 20" width="20" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                    <path d="M13 5c-2.8-1.8-6.2-2-10-1v12c3.8-1 7.2-.8 10 1 2.8-1.8 6.2-2 10-1V4c-3.8-1-7.2-.8-10 1z"></path>
+                    <line x1="13" y1="5" x2="13" y2="17"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="key-slot key-slot-mod">
+                <span class="key-top-label">TOOLS</span>
+                <button type="button" class="kbtn kbtn-func" data-key="TOOLS" aria-label="TOOLS">
+                  <svg viewBox="0 0 28 12" width="22" height="10" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="5.5" cy="6" r="2.6"></circle>
+                    <circle cx="14" cy="6" r="2.6"></circle>
+                    <circle cx="22.5" cy="6" r="2.6"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Zone 3: Scientific Rows (2 x 6) -->
+            <div class="sci-grid">
+              <!-- Sci Row 1 -->
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">QR</span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="VAR_X" aria-label="x">
+                  <span class="math-italic">x</span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt sl-mixed"><em>■</em><span class="sl-frac"><span>□</span><span>□</span></span></span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="FRAC" aria-label="Fraction">
+                  <span class="frac-glyph"><span class="fg-top">■</span><span class="fg-bar"></span><span class="fg-bot">□</span></span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt sl-nroot"><sup>□</sup>√<span>■</span></span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="SQRT" aria-label="Square Root">
+                  <svg viewBox="0 0 30 18" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5l3 0 3 5 4-12.5h13"></path>
+                    <rect x="15.5" y="6.8" width="7.5" height="7.5" fill="currentColor" stroke="none"></rect>
+                  </svg>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">■<sup>−1</sup></span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="POW" aria-label="Power">
+                  <span class="pow-glyph"><span class="pg-base">■</span><span class="pg-exp">□</span></span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">log</span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="SQR" aria-label="Square">
+                  <span class="pow-glyph"><span class="pg-base">■</span><span class="pg-exp pg-num">2</span></span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">ln</span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="LOG_BASE" aria-label="Log base">
+                  <span class="logb-glyph">log<sub class="lb-sub">■</sub><span class="lb-arg">□</span></span>
+                </button>
+              </div>
+
+              <!-- Sci Row 2 -->
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend shift-empty"></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="ANS" aria-label="Ans">
+                  <span class="txt-sm">Ans</span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">sin<sup>−1</sup></span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="SIN" aria-label="sin">
+                  <span class="txt-sm">sin</span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">cos<sup>−1</sup></span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="COS" aria-label="cos">
+                  <span class="txt-sm">cos</span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">tan<sup>−1</sup></span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="TAN" aria-label="tan">
+                  <span class="txt-sm">tan</span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">=</span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="LPAREN" aria-label="(">
+                  <span class="txt-paren">(</span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-sci">
+                <span class="shift-legend"><span class="sl-txt">,</span></span>
+                <button type="button" class="kbtn kbtn-sci" data-key="RPAREN" aria-label=")">
+                  <span class="txt-paren">)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Zone 4: Main Numeric & Operator Pad (4 x 5) -->
+            <div class="num-grid">
+              <!-- Row 1 -->
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-math">π</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="7">7</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-math">e</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="8">8</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-math">i</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="9">9</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">INS</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-del" data-key="DEL" aria-label="Delete">
+                  <svg viewBox="0 0 34 24" width="29" height="20">
+                    <path d="M9.5 3.5h19a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5h-19L2 12z" fill="#e8eaed"></path>
+                    <path d="M14.5 8.2l7.6 7.6M22.1 8.2l-7.6 7.6" stroke="#3c3d42" stroke-width="2.6" stroke-linecap="round"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">OFF</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-ac" data-key="AC">AC</button>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">A</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="4">4</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">B</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="5">5</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">C</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="6">6</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num shift-empty"></span>
+                <button type="button" class="kbtn kbtn-num kbtn-op" data-key="MUL" aria-label="Multiply">×</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num shift-empty"></span>
+                <button type="button" class="kbtn kbtn-num kbtn-op" data-key="DIV" aria-label="Divide">÷</button>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">D</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="1">1</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">E</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="2">2</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">F</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="3">3</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">° ′ ″</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-op" data-key="ADD" aria-label="Add">+</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt">(−)</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-op" data-key="SUB" aria-label="Subtract">−</button>
+              </div>
+
+              <!-- Row 4 -->
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-math">x</span></span>
+                <button type="button" class="kbtn kbtn-num" data-key="0">0</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-math">y</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-dot" data-key="DOT" aria-label="Decimal point">·</button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-math">z</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-exp" data-key="EXP" aria-label="Times 10 to the power">
+                  <span class="exp-glyph">×10<span class="exp-sq">■</span></span>
+                </button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num shift-empty"></span>
+                <button type="button" class="kbtn kbtn-num kbtn-format" data-key="FORMAT" aria-label="FORMAT">
+                  <svg class="format-ring" viewBox="0 0 46 38" width="43" height="35">
+                    <path d="M9.5 11.5C12.5 5.8 18 3.2 23 3.2c5.4 0 11 2.9 13.7 8.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    <path d="M33.2 10.6l3.7 1.7.7-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M36.5 26.5c-3 5.7-8.5 8.3-13.5 8.3-5.4 0-11-2.9-13.7-8.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    <path d="M12.8 27.4l-3.7-1.7-.7 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <text x="23" y="22.5" text-anchor="middle" fill="currentColor" font-family="'Arial Narrow', 'Roboto Condensed', Arial, sans-serif" font-weight="700" font-size="9.7" letter-spacing="0.1">FORMAT</text>
+                  </svg>
+                </button>
+              </div>
+              <div class="key-slot key-slot-num">
+                <span class="shift-legend shift-num"><span class="sl-txt sl-approx">≈</span></span>
+                <button type="button" class="kbtn kbtn-num kbtn-exe" data-key="EXE">EXE</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="help-modal" id="help-modal" hidden>
+    <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="help-head">
+        <h2 id="help-title">Keyboard Shortcuts</h2>
+        <button type="button" class="help-close" id="help-close" aria-label="Close">×</button>
+      </div>
+      <div class="help-grid">
+        <div><kbd>0</kbd>–<kbd>9</kbd>, <kbd>.</kbd></div><div>Digits &amp; decimal</div>
+        <div><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <kbd>^</kbd></div><div>Operators &amp; power</div>
+        <div><kbd>Enter</kbd> / <kbd>=</kbd></div><div>EXE / OK</div>
+        <div><kbd>Shift</kbd>+<kbd>Enter</kbd></div><div>≈ (Decimal output)</div>
+        <div><kbd>Backspace</kbd></div><div>Delete (DEL)</div>
+        <div><kbd>Esc</kbd></div><div>Back / Close menu</div>
+        <div><kbd>Arrows</kbd></div><div>Navigate / Cursor / History</div>
+        <div><kbd>PgUp</kbd> / <kbd>PgDn</kbd></div><div>Scroll page</div>
+        <div><kbd>F1</kbd></div><div>HOME (13 Apps)</div>
+        <div><kbd>F2</kbd></div><div>CATALOG (Constants/Units/Calc)</div>
+        <div><kbd>F3</kbd></div><div>TOOLS (App Editor)</div>
+        <div><kbd>F4</kbd></div><div>FORMAT (Frac/Dec/Polar/ENG)</div>
+        <div><kbd>F5</kbd></div><div>VARIABLE (A–F, x, y, z)</div>
+        <div><kbd>F6</kbd></div><div>FUNCTION (f(x), g(x))</div>
+        <div><kbd>F7</kbd></div><div>SETTINGS</div>
+        <div><kbd>F8</kbd></div><div>SHIFT toggle</div>
+        <div><kbd>p</kbd> / <kbd>i</kbd> / <kbd>e</kbd> / <kbd>x</kbd></div><div>π, i, e, x (in Calc/Complex)</div>
+        <div><kbd>&lt;</kbd> or <kbd>@</kbd></div><div>Phasor angle ∠ (Complex)</div>
+        <div><kbd>A</kbd>–<kbd>F</kbd></div><div>Hex digits (in Base-N HEX)</div>
+        <div><kbd>s</kbd> <kbd>c</kbd> <kbd>t</kbd> <kbd>l</kbd> <kbd>r</kbd></div><div>sin, cos, tan, ln, √</div>
+        <div><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></div><div>Copy result / Paste</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered classic scripts (100% file:// compatible, zero CORS/module issues) -->
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/math-core.js"></script>
+  <script defer src="js/ast.js"></script>
+  <script defer src="js/apps.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
