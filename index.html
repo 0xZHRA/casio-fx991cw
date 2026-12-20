@@ -12,6 +12,12 @@
 <body>
   <!-- Discreet outer-backdrop utility strip -->
   <div class="utility-strip" aria-label="App Utilities">
+    <button type="button" class="util-btn" id="util-tilt" title="Toggle 3D Tilt &amp; Dynamic Lighting" aria-label="Toggle 3D Tilt" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v10l9 5 9-5V7z"></path>
+        <path d="M3 7l9 5 9-5M12 12v10"></path>
+      </svg>
+    </button>
     <button type="button" class="util-btn" id="util-copy" title="Copy Result (Ctrl+C)" aria-label="Copy Result">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -41,8 +47,10 @@
   <!-- Viewport scale stage -->
   <div class="calc-stage" id="calc-stage">
     <main class="calculator" id="calculator" aria-label="Casio fx-991CW Scientific Calculator">
+      <div class="chassis-thickness" aria-hidden="true"></div>
       <div class="chassis-outer">
         <div class="chassis-inner">
+          <div class="chassis-specular" aria-hidden="true"></div>
           <!-- Subtle top housing edge notches matching real casing -->
           <div class="case-notch case-notch-l" aria-hidden="true"></div>
           <div class="case-notch case-notch-r" aria-hidden="true"></div>
@@ -52,12 +60,19 @@
             <div class="bezel-top">
               <div class="brand-block">
                 <svg class="casio-logo" viewBox="0 0 132 24" aria-label="CASIO">
-                  <text x="0" y="20" fill="#d0d2d5" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="23" letter-spacing="1.5">CASIO</text>
+                  <defs>
+                    <linearGradient id="casioSilver" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f2f4f7"/>
+                      <stop offset="48%" stop-color="#cfd3d9"/>
+                      <stop offset="100%" stop-color="#9ca1a9"/>
+                    </linearGradient>
+                  </defs>
+                  <text x="0" y="20" fill="url(#casioSilver)" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="23" letter-spacing="1.5">CASIO</text>
                 </svg>
                 <div class="model-name">fx-991CW</div>
               </div>
-              <div class="solar-bezel" title="Solar Cell">
-                <div class="solar-panel">
+              <div class="solar-bezel" title="Solar Cell (hover to shade)">
+                <div class="solar-panel" id="solar-panel">
                   <span class="solar-cell"></span>
                   <span class="solar-cell"></span>
                   <span class="solar-cell"></span>
@@ -105,6 +120,7 @@
                   </div>
                 </div>
                 <div class="lcd-pixel-grid" aria-hidden="true"></div>
+                <div class="lcd-glass-glare" aria-hidden="true"></div>
               </div>
             </div>
 

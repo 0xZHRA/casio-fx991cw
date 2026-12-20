@@ -1076,6 +1076,7 @@
 
   // ==================== EXECUTION & EVALUATION ====================
   function showError(err) {
+    CW.audio.error(S.settings.clickSound === 'On');
     S.screen = 'error';
     S.error = { title: err.title || 'Math ERROR', detail: err.detail || '' };
     render();
@@ -1257,8 +1258,10 @@
     render();
   }
 
-  function handleKey(key) {
-    CW.audio.click(S.settings.clickSound === 'On', key === 'EXE' || key === 'OK' || key === 'AC');
+  function handleKey(key, skipAudio = false) {
+    if (!skipAudio) {
+      CW.audio.down(S.settings.clickSound === 'On', key);
+    }
 
     // Power off / wake
     if (!S.powered) {
@@ -2210,16 +2213,34 @@
     setTimeout(() => btn.classList.remove('pressed'), 100);
   }
 
-  // Instant pointerdown press feel on physical buttons
+  // True physical press-and-hold / release lifecycle for keypad buttons
+  let activePointerBtn = null;
+  let activePointerKey = null;
+
+  function releasePointerBtn() {
+    if (!activePointerBtn) return;
+    const btn = activePointerBtn;
+    const key = activePointerKey;
+    activePointerBtn = null;
+    activePointerKey = null;
+    btn.classList.remove('pressed');
+    CW.audio.up(S.settings.clickSound === 'On', key);
+  }
+
   $('keypad').addEventListener('pointerdown', (e) => {
     const btn = e.target.closest('.kbtn[data-key]');
     if (!btn) return;
     e.preventDefault();
+    if (activePointerBtn) releasePointerBtn();
     const key = btn.dataset.key;
+    activePointerBtn = btn;
+    activePointerKey = key;
     btn.classList.add('pressed');
-    setTimeout(() => btn.classList.remove('pressed'), 95);
-    handleKey(key);
+    CW.audio.down(S.settings.clickSound === 'On', key);
+    handleKey(key, true);
   });
+  window.addEventListener('pointerup', releasePointerBtn);
+  window.addEventListener('pointercancel', releasePointerBtn);
 
   // Direct mouse click on LCD items (HOME icons & Menu rows)
   elLcdBody.addEventListener('pointerdown', (e) => {
@@ -2240,7 +2261,64 @@
     }
   });
 
-  // Physical PC Keyboard Support (context-aware!)
+  const heldKeys = new Map();
+
+  function mapKeyboardEvent(e) {
+    const k = e.key;
+    if (k === 'F1') return 'HOME';
+    if (k === 'F2') return 'CATALOG';
+    if (k === 'F3') return 'TOOLS';
+    if (k === 'F4') return 'FORMAT';
+    if (k === 'F5') return 'VARIABLE';
+    if (k === 'F6') return 'FUNCTION';
+    if (k === 'F7') return 'SETTINGS';
+    if (k === 'F8') return 'SHIFT';
+    if (k === 'Enter') return 'EXE';
+    if (k === 'Escape') return 'BACK';
+    if (k === 'Backspace') return 'DEL';
+    if (k === 'Delete') return 'AC';
+    if (k === 'ArrowUp') return 'UP';
+    if (k === 'ArrowDown') return 'DOWN';
+    if (k === 'ArrowLeft') return 'LEFT';
+    if (k === 'ArrowRight') return 'RIGHT';
+    if (k === 'PageUp') return 'PGUP';
+    if (k === 'PageDown') return 'PGDN';
+    if (/^[0-9]$/.test(k)) return k;
+    if (k === '.') return 'DOT';
+    if (k === '+') return 'ADD';
+    if (k === '-') return 'SUB';
+    if (k === '*') return 'MUL';
+    if (k === '/') return 'DIV';
+    if (k === '^') return 'POW';
+    if (k === '(') return 'LPAREN';
+    if (k === ')') return 'RPAREN';
+    if (k === '=') {
+      if (S.editTarget && S.editTarget.kind === 'solverEq') return 'RAW:=';
+      if (S.app === 'spreadsheet') return 'RAW:=';
+      return 'EXE';
+    }
+    if (k === '<' || k === '@') return 'RAW:∠';
+    if (k === ',') return 'RAW:,';
+    if (k === '!') return 'RAW:!';
+    if (k === '%') return 'RAW:%';
+    if (S.app === 'basen' && S.baseN === 16 && /^[a-fA-F]$/.test(k)) return 'VAR:' + k.toUpperCase();
+    if (S.app === 'spreadsheet' && /^[a-zA-Z:]$/.test(k)) return 'RAW:' + k;
+    if (k === 'p') return 'VAR:π';
+    if (k === 'i') return 'VAR:i';
+    if (k === 'e') return 'VAR:e';
+    if (k === 'x') return 'VAR_X';
+    if (k === 'y') return 'VAR:y';
+    if (k === 'z') return 'VAR:z';
+    if (k === 's') return 'SIN';
+    if (k === 'c') return 'COS';
+    if (k === 't') return 'TAN';
+    if (k === 'l') return 'FN:ln(';
+    if (k === 'L') return 'FN:log(';
+    if (k === 'r') return 'SQRT';
+    return null;
+  }
+
+  // Physical PC Keyboard Support (context-aware, true press/release acoustics!)
   document.addEventListener('keydown', (e) => {
     const helpOpen = !$('help-modal').hidden;
     if (helpOpen) {
@@ -2261,72 +2339,106 @@
       }
       return;
     }
+    if (e.key === '?') { $('help-modal').hidden = false; e.preventDefault(); return; }
 
-    const k = e.key;
-    let mapped = null;
-    if (k === 'F1') mapped = 'HOME';
-    else if (k === 'F2') mapped = 'CATALOG';
-    else if (k === 'F3') mapped = 'TOOLS';
-    else if (k === 'F4') mapped = 'FORMAT';
-    else if (k === 'F5') mapped = 'VARIABLE';
-    else if (k === 'F6') mapped = 'FUNCTION';
-    else if (k === 'F7') mapped = 'SETTINGS';
-    else if (k === 'F8') mapped = 'SHIFT';
-    else if (k === 'Enter') {
-      if (e.shiftKey) { S.shifted = true; mapped = 'EXE'; }
-      else mapped = 'EXE';
-    }
-    else if (k === 'Escape') mapped = 'BACK';
-    else if (k === 'Backspace') mapped = 'DEL';
-    else if (k === 'Delete') mapped = 'AC';
-    else if (k === 'ArrowUp') mapped = 'UP';
-    else if (k === 'ArrowDown') mapped = 'DOWN';
-    else if (k === 'ArrowLeft') mapped = 'LEFT';
-    else if (k === 'ArrowRight') mapped = 'RIGHT';
-    else if (k === 'PageUp') mapped = 'PGUP';
-    else if (k === 'PageDown') mapped = 'PGDN';
-    else if (/^[0-9]$/.test(k)) mapped = k;
-    else if (k === '.') mapped = 'DOT';
-    else if (k === '+') mapped = 'ADD';
-    else if (k === '-') mapped = 'SUB';
-    else if (k === '*') mapped = 'MUL';
-    else if (k === '/') mapped = 'DIV';
-    else if (k === '^') mapped = 'POW';
-    else if (k === '(') mapped = 'LPAREN';
-    else if (k === ')') mapped = 'RPAREN';
-    else if (k === '?') { $('help-modal').hidden = false; e.preventDefault(); return; }
-    else if (k === '=') {
-      if (S.editTarget && S.editTarget.kind === 'solverEq') mapped = 'RAW:=';
-      else if (S.app === 'spreadsheet') mapped = 'RAW:=';
-      else mapped = 'EXE';
-    }
-    else if (k === '<' || k === '@') mapped = 'RAW:∠';
-    else if (k === ',') mapped = 'RAW:,';
-    else if (k === '!') mapped = 'RAW:!';
-    else if (k === '%') mapped = 'RAW:%';
-    else if (S.app === 'basen' && S.baseN === 16 && /^[a-fA-F]$/.test(k)) {
-      mapped = 'VAR:' + k.toUpperCase();
-    } else if (S.app === 'spreadsheet' && /^[a-zA-Z:]$/.test(k)) {
-      mapped = 'RAW:' + k;
-    } else if (k === 'p') mapped = 'VAR:π';
-    else if (k === 'i') mapped = 'VAR:i';
-    else if (k === 'e') mapped = 'VAR:e';
-    else if (k === 'x') mapped = 'VAR_X';
-    else if (k === 'y') mapped = 'VAR:y';
-    else if (k === 'z') mapped = 'VAR:z';
-    else if (k === 's') mapped = 'SIN';
-    else if (k === 'c') mapped = 'COS';
-    else if (k === 't') mapped = 'TAN';
-    else if (k === 'l') mapped = 'FN:ln(';
-    else if (k === 'L') mapped = 'FN:log(';
-    else if (k === 'r') mapped = 'SQRT';
+    const mapped = mapKeyboardEvent(e);
+    if (!mapped) return;
+    e.preventDefault();
 
-    if (mapped) {
-      e.preventDefault();
-      if (!mapped.includes(':')) flashButton(mapped);
-      handleKey(mapped);
-    }
+    const isRepeatable = mapped === 'DEL' || mapped === 'UP' || mapped === 'DOWN' || mapped === 'LEFT' || mapped === 'RIGHT';
+    if (e.repeat && !isRepeatable) return;
+
+    if (e.key === 'Enter' && e.shiftKey) S.shifted = true;
+    const btn = !mapped.includes(':') ? document.querySelector(`.kbtn[data-key="${mapped}"]`) : null;
+    if (btn) btn.classList.add('pressed');
+    if (!e.repeat) heldKeys.set(e.code || e.key, { mapped, btn });
+    CW.audio.down(S.settings.clickSound === 'On', mapped);
+    handleKey(mapped, true);
   });
+
+  document.addEventListener('keyup', (e) => {
+    const entry = heldKeys.get(e.code || e.key);
+    if (!entry) return;
+    heldKeys.delete(e.code || e.key);
+    if (entry.btn) entry.btn.classList.remove('pressed');
+    CW.audio.up(S.settings.clickSound === 'On', entry.mapped);
+  });
+
+  // Solar panel cover easter egg (dims [☀] indicator & LCD contrast slightly)
+  const elSolar = $('solar-panel');
+  if (elSolar) {
+    elSolar.addEventListener('pointerenter', () => elLcdScreen.classList.add('solar-dim'));
+    elSolar.addEventListener('pointerleave', () => elLcdScreen.classList.remove('solar-dim'));
+  }
+
+  // Smooth 3D Interactive Tilt & Specular Lighting (zero idle CPU)
+  const tiltPref = () => S.settings.tilt3d !== 'Off';
+  const elTiltBtn = $('util-tilt');
+  const stage = $('calc-stage');
+  let curRx = 0, curRy = 0, curLx = 34, curLy = 22;
+  let tgtRx = 0, tgtRy = 0, tgtLx = 34, tgtLy = 22;
+  let tiltRaf = null;
+
+  function updateTiltBtn() {
+    if (elTiltBtn) elTiltBtn.setAttribute('aria-pressed', String(tiltPref()));
+  }
+
+  function applyTiltFrame() {
+    curRx += (tgtRx - curRx) * 0.14;
+    curRy += (tgtRy - curRy) * 0.14;
+    curLx += (tgtLx - curLx) * 0.14;
+    curLy += (tgtLy - curLy) * 0.14;
+
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--rx', `${curRx.toFixed(3)}deg`);
+    rootStyle.setProperty('--ry', `${curRy.toFixed(3)}deg`);
+    rootStyle.setProperty('--light-x', `${curLx.toFixed(2)}%`);
+    rootStyle.setProperty('--light-y', `${curLy.toFixed(2)}%`);
+
+    if (
+      Math.abs(tgtRx - curRx) > 0.015 ||
+      Math.abs(tgtRy - curRy) > 0.015 ||
+      Math.abs(tgtLx - curLx) > 0.08 ||
+      Math.abs(tgtLy - curLy) > 0.08
+    ) {
+      tiltRaf = requestAnimationFrame(applyTiltFrame);
+    } else {
+      tiltRaf = null;
+    }
+  }
+
+  function scheduleTilt() {
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTiltFrame);
+  }
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!tiltPref() || e.pointerType === 'touch') return;
+    const nx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+    tgtRx = -ny * 3.2;
+    tgtRy = nx * 4.0;
+    tgtLx = 50 + nx * 30;
+    tgtLy = 34 + ny * 32;
+    scheduleTilt();
+  });
+
+  document.addEventListener('pointerleave', () => {
+    tgtRx = 0; tgtRy = 0; tgtLx = 34; tgtLy = 22;
+    scheduleTilt();
+  });
+
+  if (elTiltBtn) {
+    elTiltBtn.addEventListener('click', () => {
+      S.settings.tilt3d = tiltPref() ? 'Off' : 'On';
+      if (!tiltPref()) {
+        tgtRx = 0; tgtRy = 0; tgtLx = 34; tgtLy = 22;
+        scheduleTilt();
+      }
+      updateTiltBtn();
+      saveState();
+      showToast('3D Tilt: ' + (tiltPref() ? 'On' : 'Off'));
+    });
+  }
 
   // Utility Strip
   $('util-copy').addEventListener('click', copyCurrentResult);
@@ -2360,6 +2472,7 @@
   // Init
   loadState();
   updateSoundIcons();
+  updateTiltBtn();
   updateScale();
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

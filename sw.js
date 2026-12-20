@@ -1,4 +1,4 @@
-const CACHE = 'casio-fx991cw-v1';
+const CACHE = 'casio-fx991cw-v2';
 const ASSETS = [
   './',
   './index.html',
