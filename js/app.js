@@ -213,7 +213,6 @@
   const elIndApp = $('ind-app');
   const elIndUp = $('ind-up');
   const elIndDown = $('ind-down');
-  const elShiftBtn = document.querySelector('.kbtn-shift');
   const elToast = $('toast');
 
   let toastTimer = null;
@@ -239,15 +238,20 @@
   function updateScale() {
     const pad = 16;
     const sw = (window.innerWidth - pad) / 380;
-    const sh = (window.innerHeight - pad) / 778;
-    const scale = Math.max(0.35, Math.min(1.45, Math.min(sw, sh)));
-    document.documentElement.style.setProperty('--scale', String(scale.toFixed(4)));
+    const sh = (window.innerHeight - pad * 1.5) / 799;
+    let scale = Math.max(0.35, Math.min(1.45, Math.min(sw, sh)));
+    // On narrow screens keep a strip free at the top for the corner buttons
+    const strip = (window.innerWidth - 380 * scale) / 2 < 100 ? 34 : 0;
+    if (strip) scale = Math.max(0.35, Math.min(scale, (window.innerHeight - strip - pad) / 799));
+    const top = Math.max(strip, (window.innerHeight - 799 * scale) / 2);
+    const root = document.documentElement.style;
+    root.setProperty('--scale', String(scale.toFixed(4)));
+    root.setProperty('--shift-y', `${(top - (window.innerHeight - 799 * scale) / 2).toFixed(1)}px`);
   }
 
   // ==================== STATUS BAR ====================
   function renderStatusBar() {
     elIndShift.classList.toggle('active', S.shifted);
-    if (elShiftBtn) elShiftBtn.classList.toggle('shift-active', S.shifted);
 
     const isMath = S.settings.inputOutput.startsWith('MathI');
     elIndMath.hidden = !isMath || S.app === 'basen';
@@ -2364,82 +2368,6 @@
     CW.audio.up(S.settings.clickSound === 'On', entry.mapped);
   });
 
-  // Solar panel cover easter egg (dims [☀] indicator & LCD contrast slightly)
-  const elSolar = $('solar-panel');
-  if (elSolar) {
-    elSolar.addEventListener('pointerenter', () => elLcdScreen.classList.add('solar-dim'));
-    elSolar.addEventListener('pointerleave', () => elLcdScreen.classList.remove('solar-dim'));
-  }
-
-  // Smooth 3D Interactive Tilt & Specular Lighting (zero idle CPU)
-  const tiltPref = () => S.settings.tilt3d !== 'Off';
-  const elTiltBtn = $('util-tilt');
-  const stage = $('calc-stage');
-  let curRx = 0, curRy = 0, curLx = 34, curLy = 22;
-  let tgtRx = 0, tgtRy = 0, tgtLx = 34, tgtLy = 22;
-  let tiltRaf = null;
-
-  function updateTiltBtn() {
-    if (elTiltBtn) elTiltBtn.setAttribute('aria-pressed', String(tiltPref()));
-  }
-
-  function applyTiltFrame() {
-    curRx += (tgtRx - curRx) * 0.14;
-    curRy += (tgtRy - curRy) * 0.14;
-    curLx += (tgtLx - curLx) * 0.14;
-    curLy += (tgtLy - curLy) * 0.14;
-
-    const rootStyle = document.documentElement.style;
-    rootStyle.setProperty('--rx', `${curRx.toFixed(3)}deg`);
-    rootStyle.setProperty('--ry', `${curRy.toFixed(3)}deg`);
-    rootStyle.setProperty('--light-x', `${curLx.toFixed(2)}%`);
-    rootStyle.setProperty('--light-y', `${curLy.toFixed(2)}%`);
-
-    if (
-      Math.abs(tgtRx - curRx) > 0.015 ||
-      Math.abs(tgtRy - curRy) > 0.015 ||
-      Math.abs(tgtLx - curLx) > 0.08 ||
-      Math.abs(tgtLy - curLy) > 0.08
-    ) {
-      tiltRaf = requestAnimationFrame(applyTiltFrame);
-    } else {
-      tiltRaf = null;
-    }
-  }
-
-  function scheduleTilt() {
-    if (!tiltRaf) tiltRaf = requestAnimationFrame(applyTiltFrame);
-  }
-
-  stage.addEventListener('pointermove', (e) => {
-    if (!tiltPref() || e.pointerType === 'touch') return;
-    const nx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
-    tgtRx = -ny * 3.2;
-    tgtRy = nx * 4.0;
-    tgtLx = 50 + nx * 30;
-    tgtLy = 34 + ny * 32;
-    scheduleTilt();
-  });
-
-  document.addEventListener('pointerleave', () => {
-    tgtRx = 0; tgtRy = 0; tgtLx = 34; tgtLy = 22;
-    scheduleTilt();
-  });
-
-  if (elTiltBtn) {
-    elTiltBtn.addEventListener('click', () => {
-      S.settings.tilt3d = tiltPref() ? 'Off' : 'On';
-      if (!tiltPref()) {
-        tgtRx = 0; tgtRy = 0; tgtLx = 34; tgtLy = 22;
-        scheduleTilt();
-      }
-      updateTiltBtn();
-      saveState();
-      showToast('3D Tilt: ' + (tiltPref() ? 'On' : 'Off'));
-    });
-  }
-
   // Utility Strip
   $('util-copy').addEventListener('click', copyCurrentResult);
   $('util-sound').addEventListener('click', () => {
@@ -2472,7 +2400,6 @@
   // Init
   loadState();
   updateSoundIcons();
-  updateTiltBtn();
   updateScale();
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

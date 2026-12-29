@@ -1,26 +1,15 @@
-/* Casio fx-991CW ClassWiz Exact Physical Replica */
+/* Casio fx-991CW: a rendered calculator with a live screen and real buttons on top */
 :root {
-  --bg-backdrop: #0e0f11;
-  --chassis-body: #1d1e21;
-  --chassis-dark: #141517;
-  --chassis-edge: #313236;
-  --lcd-bg-top: #d9e7df;
-  --lcd-bg-bot: #c5d6cc;
-  --lcd-ink: #0f1713;
-  --lcd-dark: #42524a;
-  --lcd-mid: #8fa398;
+  --desk: #3a3b3d;
+  --lcd-bg: #c8d2c6;
+  --lcd-ink: #161b18;
+  --lcd-dark: #46524b;
+  --lcd-mid: #93a196;
   --lcd-contrast: 1;
   --gold: #e6cf96;
-  --gold-dim: #cfb57a;
-  --key-sys: #242528;
-  --key-sci: #3a3b40;
-  --key-num: #595a5f;
-  --key-ink: #f3f4f6;
   --scale: 1;
-  --rx: 0deg;
-  --ry: 0deg;
-  --light-x: 34%;
-  --light-y: 22%;
+  /* page pixels per model unit (render/model.js) */
+  --u: 0.4213px;
 }
 
 *, *::before, *::after {
@@ -34,9 +23,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 72% 56% at var(--light-x) var(--light-y), rgba(62, 68, 82, 0.34) 0%, transparent 62%),
-    radial-gradient(circle at 50% 42%, #22252b 0%, #121317 55%, #07080a 100%);
+  background: var(--desk);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   user-select: none;
   -webkit-user-select: none;
@@ -68,10 +55,6 @@ html, body {
   backdrop-filter: blur(4px);
 }
 .util-btn svg[hidden] { display: none !important; }
-.util-btn[aria-pressed="true"] {
-  border-color: rgba(230, 207, 150, 0.48);
-  color: var(--gold);
-}
 .util-btn:hover { background: rgba(55,57,64,0.95); color: #fff; }
 .util-q { font-size: 13px; font-weight: 700; line-height: 1; }
 
@@ -95,235 +78,52 @@ html, body {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Stage auto-scales 380x778 frame seamlessly with 3D perspective */
+/* Stage: the calculator scales to fit the window */
 .calc-stage {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
+  position: fixed;
+  inset: 0;
   overflow: hidden;
-  perspective: 1350px;
-  perspective-origin: 50% 46%;
 }
 
 .calculator {
-  position: relative;
-  width: 380px;
-  height: 778px;
-  transform-style: preserve-3d;
-  transform: scale(var(--scale)) rotateX(var(--rx)) rotateY(var(--ry));
-  transform-origin: center center;
-  will-change: transform;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(902 * var(--u));
+  height: calc(1896 * var(--u));
+  transform: translate(-50%, calc(-50% + var(--shift-y, 0px))) scale(var(--scale));
 }
 
-/* Physical 3D extruded lower edge / side wall + desk AO contact shadow */
-.chassis-thickness {
+/* The image includes the shadow, so it is larger than the body. */
+.calc-photo {
   position: absolute;
-  inset: 1px -1px -10px -1px;
-  border-radius: 38px 38px 44px 44px;
-  background: linear-gradient(180deg, #1b1c20 0%, #111215 62%, #070809 100%);
-  transform: translateZ(-14px) translateY(3px);
-  box-shadow:
-    0 24px 38px rgba(0, 0, 0, 0.88),
-    0 46px 84px rgba(0, 0, 0, 0.68),
-    0 6px 14px rgba(0, 0, 0, 0.92),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.06);
+  left: calc(-109 * var(--u));
+  top: calc(-102 * var(--u));
+  width: calc(1120 * var(--u));
+  height: calc(2140 * var(--u));
+  max-width: none;
   pointer-events: none;
 }
 
-/* Molded Matte Charcoal Chassis */
-.chassis-outer {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 38px 38px 42px 42px;
-  padding: 5px;
-  background: linear-gradient(155deg, #43464d 0%, #232429 36%, #131417 72%, #0b0c0e 100%);
-  box-shadow:
-    0 3px 0 #18191d,
-    0 6px 0 #101114,
-    0 9px 0 #090a0c,
-    0 22px 44px rgba(0, 0, 0, 0.72),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.22),
-    inset 1px 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.82);
-  transform: translateZ(0);
-}
-
-.chassis-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 33px 33px 37px 37px;
-  padding: 12px 18px 14px;
-  background-color: #1c1d20;
-  background-image:
-    radial-gradient(rgba(255,255,255,0.036) 0.65px, transparent 0.65px),
-    radial-gradient(rgba(0,0,0,0.18) 0.6px, transparent 0.6px),
-    linear-gradient(180deg, #24262b 0%, #1d1e22 26%, #18191c 100%);
-  background-size: 3.5px 3.5px, 5px 5px, 100% 100%;
-  background-position: 0 0, 1.5px 2px, 0 0;
-  border: 1px solid #0b0c0e;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,0.12),
-    inset 0 -2px 4px rgba(0,0,0,0.6),
-    inset 0 0 22px rgba(0,0,0,0.48);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* Dynamic directional light sweep across matte ABS casing */
-.chassis-specular {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(ellipse 95% 48% at var(--light-x) var(--light-y), rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 45%, transparent 72%),
-    linear-gradient(120deg, rgba(255,255,255,0.04) 0%, transparent 32%, transparent 76%, rgba(0,0,0,0.18) 100%);
-  pointer-events: none;
-  z-index: 6;
-}
-
-.case-notch {
-  position: absolute;
-  top: -1px;
-  width: 16px;
-  height: 4px;
-  border-radius: 0 0 3px 3px;
-  background: #0d0e10;
-  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.07);
-}
-.case-notch-l { left: 90px; }
-.case-notch-r { right: 90px; }
-
-/* Upper Bezel — satin obsidian recessed deck like real fx-991CW */
-.upper-bezel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  margin: -2px -4px 10px;
-  padding: 10px 10px 8px;
-  border-radius: 22px 22px 16px 16px;
-  background: linear-gradient(180deg, rgba(14,15,18,0.52) 0%, rgba(26,28,32,0.22) 100%);
-  box-shadow:
-    inset 0 1.5px 3px rgba(0,0,0,0.55),
-    0 1px 0 rgba(255,255,255,0.07);
-}
-
-.bezel-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 10px;
-  padding: 0 2px;
-}
-
-.brand-block {
-  display: flex;
-  flex-direction: column;
-  padding-top: 6px;
-  padding-left: 4px;
-}
-.casio-logo {
-  width: 88px;
-  height: 17px;
-  display: block;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.65));
-}
-.model-name {
-  margin-top: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.45px;
-  color: #c2c6cd;
-  text-shadow: 0 1px 1px rgba(0,0,0,0.65);
-  font-family: 'Segoe UI', Arial, sans-serif;
-}
-
-/* Realistic Photovoltaic Solar Panel */
-.solar-bezel {
-  width: 162px;
-  height: 54px;
-  padding: 4px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #0b0c0e 0%, #2c2e33 100%);
-  box-shadow:
-    inset 0 3px 6px rgba(0,0,0,0.92),
-    0 1px 0 rgba(255,255,255,0.11);
-}
-.solar-panel {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 6px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.2px;
-  background: #462e1e;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.92);
-  cursor: pointer;
-}
-.solar-cell {
-  background:
-    repeating-linear-gradient(0deg, rgba(255,215,175,0.03) 0px, rgba(255,215,175,0.03) 1px, transparent 1px, transparent 4px),
-    linear-gradient(180deg, #35211a 0%, #251510 52%, #1a0e0a 100%);
-  display: block;
-}
-.solar-sheen {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(118deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 28%, transparent 46%, rgba(255,255,255,0.05) 84%, rgba(255,255,255,0.01) 100%),
-    radial-gradient(ellipse 65% 90% at var(--light-x) var(--light-y), rgba(255,235,210,0.13) 0%, transparent 65%);
-  pointer-events: none;
-}
-
-/* Recessed 4-Tone Dot-Matrix TN LCD with Real Optical Ink Depth */
-.lcd-bezel {
-  padding: 5px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #0b0c0e 0%, #1c1d21 30%, #2e3036 100%);
-  box-shadow:
-    inset 0 4px 8px rgba(0,0,0,0.92),
-    inset 0 -1px 1px rgba(255,255,255,0.08),
-    0 1.5px 0 rgba(255,255,255,0.1);
-}
+/* Live screen, lined up with the window in the image */
 .lcd-glass {
-  position: relative;
-  width: 100%;
-  height: 116px;
-  border-radius: 7px;
+  position: absolute;
+  left: calc(91 * var(--u));
+  top: calc(279 * var(--u));
+  width: calc(721 * var(--u));
+  height: calc(290 * var(--u));
+  border-radius: calc(19 * var(--u));
   overflow: hidden;
-  background: linear-gradient(180deg, var(--lcd-bg-top) 0%, var(--lcd-bg-bot) 100%);
-  box-shadow:
-    inset 0 5px 10px rgba(15, 25, 20, 0.42),
-    inset 3px 0 7px rgba(15, 25, 20, 0.2),
-    inset -3px 0 6px rgba(15, 25, 20, 0.14),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.22);
 }
 .lcd-pixel-grid {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(16, 24, 21, 0.048) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 24, 21, 0.048) 1px, transparent 1px);
-  background-size: 2px 2px;
-  opacity: 0.95;
+    linear-gradient(to right, rgba(200, 210, 198, 0.16) 0.4px, transparent 0.4px),
+    linear-gradient(to bottom, rgba(200, 210, 198, 0.16) 0.4px, transparent 0.4px);
+  background-size: 1.5px 1.5px;
   z-index: 2;
-}
-/* Acrylic lens sheen responding to dynamic light */
-.lcd-glass-glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  background:
-    linear-gradient(115deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 24%, transparent 38%, transparent 72%, rgba(255,255,255,0.05) 100%),
-    radial-gradient(ellipse 75% 70% at var(--light-x) var(--light-y), rgba(255,255,255,0.22) 0%, transparent 62%);
-  mix-blend-mode: screen;
 }
 
 .lcd-screen {
@@ -332,26 +132,16 @@ html, body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 3px 7px 4px;
+  padding: 5px 8px 5px;
   color: var(--lcd-ink);
   filter: contrast(var(--lcd-contrast));
-  text-shadow: 0.75px 1.25px 0 rgba(12, 22, 16, 0.22);
+  text-shadow: 0.5px 0.9px 0.3px rgba(12, 22, 16, 0.2);
   font-family: 'Consolas', 'Courier New', 'Liberation Mono', monospace;
   z-index: 1;
 }
 .lcd-screen svg {
   filter: drop-shadow(0.6px 1.1px 0 rgba(12, 22, 16, 0.2));
 }
-.lcd-screen.solar-dim #ind-solar {
-  opacity: 0.14;
-}
-.lcd-screen.solar-dim .lcd-body {
-  opacity: 0.86;
-}
-.ind-solar {
-  transition: opacity 0.22s ease;
-}
-
 /* Status Annunciator Bar */
 .lcd-status {
   height: 15px;
@@ -383,7 +173,7 @@ html, body {
 .ind[hidden] { display: none !important; }
 .ind-s {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
   padding: 0 3px;
   font-size: 8.5px;
   border-radius: 1px;
@@ -392,7 +182,7 @@ html, body {
 .ind-s.active { opacity: 1; }
 .ind-box {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
   padding: 0 2.5px;
   min-width: 11px;
   font-size: 8.5px;
@@ -429,32 +219,9 @@ html, body {
   flex-direction: column;
 }
 
-.lcd-off-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #b8c6be 0%, #adbdb4 100%);
-  display: grid;
-  place-items: center;
-  z-index: 10;
-}
-.lcd-off-overlay[hidden] { display: none; }
-.off-logo {
-  font-family: 'Arial Black', Arial, sans-serif;
-  font-size: 20px;
-  letter-spacing: 3px;
-  color: rgba(15, 23, 19, 0.2);
-}
-
-.classwiz-mark {
-  text-align: right;
-  font-size: 12.5px;
-  font-weight: 400;
-  letter-spacing: 4.5px;
-  color: #bfc2c8;
-  margin-top: 6px;
-  padding-right: 4px;
-  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-}
+/* Switched off: the screen is simply blank */
+.lcd-off-overlay { display: none; }
+.lcd-screen[data-powered="false"] > * { visibility: hidden; }
 
 /* ==================== LCD SCREEN COMPONENTS ==================== */
 
@@ -503,11 +270,11 @@ html, body {
 }
 .home-cell.selected .home-cell-icon {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
 }
 .home-cell.selected .home-cell-label {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
 }
 .home-cell.empty { pointer-events: none; }
 
@@ -611,7 +378,7 @@ html, body {
 }
 .basen-badge {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
   padding: 0 4px;
   font-size: 9px;
 }
@@ -846,7 +613,7 @@ html, body {
 }
 .lcd-menu-item.selected {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
 }
 .lcd-menu-item.selected .mi-sub { color: #b7ccc0; }
 .lcd-menu-item .mi-dot { margin-left: 4px; font-size: 9px; }
@@ -909,7 +676,7 @@ html, body {
 }
 .lcd-table td.selected {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
 }
 .lcd-entry-bar {
   display: flex;
@@ -948,7 +715,7 @@ html, body {
 }
 .lcd-form-row.selected {
   background: var(--lcd-ink);
-  color: #d3e2d9;
+  color: var(--lcd-bg);
 }
 .lcd-form-row .fr-val { font-family: 'Consolas', monospace; }
 
@@ -1009,8 +776,8 @@ html, body {
 }
 .lcd-qr-canvas {
   image-rendering: pixelated;
-  background: #d9e6de;
-  border: 2px solid #d9e6de;
+  background: var(--lcd-bg);
+  border: 2px solid var(--lcd-bg);
   width: 92px;
   height: 92px;
 }
@@ -1039,431 +806,44 @@ html, body {
 }
 .contrast-seg.filled { background: var(--lcd-ink); }
 
-/* ==================== 3D SCULPTED KEYPAD ==================== */
-.keypad {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  z-index: 2;
-}
-
-/* Base tactile 3D button with crisp molded socket & springy rebound */
+/* ==================== KEYS ==================== */
+/* Invisible buttons over the image. Pressing one shows that key from the pressed render. */
 .kbtn {
-  appearance: none;
-  border: 1px solid #0b0c0f;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--key-ink);
-  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  position: relative;
-  outline: none;
-  touch-action: manipulation;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
-  transition: transform 0.065s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.06s ease, filter 0.06s ease;
-}
-.kbtn:hover { filter: brightness(1.06); }
-.kbtn:focus-visible {
-  box-shadow: 0 0 0 2px rgba(230,207,150,0.82) !important;
-}
-.kbtn:active, .kbtn.pressed {
-  transform: translateY(3px) scale(0.985);
-  filter: brightness(0.9);
-  transition: transform 0.025s ease-out, box-shadow 0.025s ease-out, filter 0.025s ease-out;
-}
-
-/* Top labels for system & mod keys */
-.key-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-.key-top-label {
-  font-size: 8.6px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: #c7cad0;
-  line-height: 1;
-  margin-bottom: 4px;
-  white-space: nowrap;
-}
-.key-top-empty { height: 8.6px; }
-.shift-label-top {
-  font-size: 8.8px;
-  font-weight: 800;
-  letter-spacing: 0.35px;
-  color: var(--gold);
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-/* Zone 1: Nav Cluster (aligned directly with FUNCTION | ▼ | CATALOG on real fx-991CW) */
-.nav-zone {
-  position: relative;
-  display: grid;
-  grid-template-columns: 98px 1fr 68px;
-  align-items: start;
-  height: 104px;
-  margin-top: 0;
-}
-
-.sys-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 6px;
-  padding-top: 0;
-}
-
-.kbtn-sys {
-  width: 33px;
-  height: 33px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 26%, #4a4d54 0%, #2c2e33 58%, #1d1e22 100%);
-  color: #0b0c0e;
-  box-shadow:
-    0 3px 0 #121316,
-    0 5px 7px rgba(0,0,0,0.82),
-    inset 0 1.6px 2px rgba(255,255,255,0.26),
-    inset 0 -2px 3.5px rgba(0,0,0,0.52);
-}
-.kbtn-sys:active, .kbtn-sys.pressed {
-  box-shadow:
-    0 0.8px 0 #121316,
-    0 2px 3px rgba(0,0,0,0.72),
-    inset 0 2px 4px rgba(0,0,0,0.58);
-}
-.kbtn-sys svg { filter: drop-shadow(0 0.7px 0 rgba(255,255,255,0.24)); }
-.kbtn-on {
-  width: 30px;
-  height: 30px;
-  margin-top: 1.5px;
-  background: radial-gradient(circle at 42% 36%, #313338 0%, #1f2024 68%, #141518 100%);
-  box-shadow:
-    0 0 0 2.5px #141518,
-    inset 0 3px 5px rgba(0,0,0,0.88),
-    inset 0 -1px 1px rgba(255,255,255,0.12),
-    0 1px 0 rgba(255,255,255,0.1);
-}
-.kbtn-on:active, .kbtn-on.pressed {
-  transform: translateY(1.8px) scale(0.96);
-  box-shadow:
-    0 0 0 2.5px #141518,
-    inset 0 4px 6px rgba(0,0,0,0.95);
-}
-
-/* D-pad Cluster (centered horizontally, extends ▼ down into Zone 2 gap) */
-.dpad-cluster {
-  position: relative;
-  width: 122px;
-  height: 136px;
-  justify-self: center;
-  margin-top: 6px;
-  z-index: 2;
-}
-.kbtn-dpad {
+  --m: 11; /* include the gap around the key */
   position: absolute;
-  background: radial-gradient(circle at 36% 24%, #4a4c53 0%, #2a2c31 60%, #1b1c20 100%);
-  color: #090a0c;
-  box-shadow:
-    0 3px 0 #111216,
-    0 5px 8px rgba(0,0,0,0.85),
-    inset 0 1.6px 2px rgba(255,255,255,0.24),
-    inset 0 -2px 3.5px rgba(0,0,0,0.52);
+  left: calc((var(--x) - var(--rx) - var(--m) - 549) * var(--u));
+  top: calc((var(--y) - var(--ry) - var(--m) - 52) * var(--u));
+  width: calc((var(--rx) + var(--m)) * 2 * var(--u));
+  height: calc((var(--ry) + var(--m)) * 2 * var(--u));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-.kbtn-dpad:active, .kbtn-dpad.pressed {
-  box-shadow:
-    0 0.8px 0 #111216,
-    0 2px 3px rgba(0,0,0,0.72),
-    inset 0 2px 4px rgba(0,0,0,0.58);
-}
-.kbtn-dpad svg { filter: drop-shadow(0 0.7px 0 rgba(255,255,255,0.25)); }
-.dpad-up {
-  top: 0; left: 50%; transform: translateX(-50%);
-  width: 35px; height: 40px; border-radius: 18px;
-}
-.dpad-down {
-  bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 35px; height: 40px; border-radius: 18px;
-}
-.dpad-left {
-  left: 0; top: 50%; transform: translateY(-50%);
-  width: 40px; height: 35px; border-radius: 18px;
-}
-.dpad-right {
-  right: 0; top: 50%; transform: translateY(-50%);
-  width: 40px; height: 35px; border-radius: 18px;
-}
-.dpad-ok {
-  top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 42px; height: 42px; border-radius: 50%;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: #0b0c0f;
-  text-shadow: 0 0.75px 0 rgba(255,255,255,0.3);
-}
-.dpad-up:active, .dpad-up.pressed { transform: translateX(-50%) translateY(2.8px) scale(0.975); }
-.dpad-down:active, .dpad-down.pressed { transform: translateX(-50%) translateY(2.8px) scale(0.975); }
-.dpad-left:active, .dpad-left.pressed { transform: translateY(-50%) translateY(2.8px) scale(0.975); }
-.dpad-right:active, .dpad-right.pressed { transform: translateY(-50%) translateY(2.8px) scale(0.975); }
-.dpad-ok:active, .dpad-ok.pressed { transform: translate(-50%, -50%) translateY(2.8px) scale(0.975); }
-
-/* Right Page Rocker Pill */
-.pg-rocker-wrap {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 8px;
-  padding-right: 12px;
-}
-.pg-rocker {
-  width: 34px;
-  height: 92px;
-  border-radius: 17px;
-  padding: 2.5px;
-  background: linear-gradient(180deg, #0b0c0e 0%, #2a2c31 100%);
-  box-shadow: inset 0 3px 6px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.1);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.kbtn-pg {
-  flex: 1;
-  width: 100%;
-  border: none;
-  background: linear-gradient(180deg, #474a51 0%, #2c2e33 100%);
-  color: #0b0c0e;
-  border-radius: 14px 14px 3px 3px;
-  box-shadow: inset 0 1.4px 1.6px rgba(255,255,255,0.22);
-}
-.pg-down {
-  border-radius: 3px 3px 14px 14px;
-  background: linear-gradient(180deg, #35373d 0%, #202125 100%);
-  box-shadow: inset 0 -1.5px 2px rgba(0,0,0,0.55);
-}
-.kbtn-pg:active, .kbtn-pg.pressed {
-  transform: translateY(1.8px);
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.68);
-}
-.kbtn-pg svg { filter: drop-shadow(0 0.7px 0 rgba(255,255,255,0.22)); }
-.pg-divider {
-  height: 1.5px;
-  background: #101113;
-  margin: 0 3px;
-}
-
-/* Zone 2: Modifier Row (symmetric around center D-pad ▼) */
-.mod-row {
-  display: grid;
-  grid-template-columns: 44px 44px 44px 1fr 44px 44px;
-  align-items: end;
-  gap: 0 6px;
-  margin-top: -12px;
-  margin-bottom: 9px;
-  position: relative;
-  z-index: 1;
-}
-
-.kbtn-shift {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border-color: #3d3115;
-  color: #fffef7;
-  background: radial-gradient(circle at 35% 24%, #f7ecc7 0%, #dbc38a 38%, #a68d53 78%, #7d6636 100%);
-  box-shadow:
-    0 4px 0 #5b4922,
-    0 6px 10px rgba(0,0,0,0.85),
-    inset 0 1.8px 2.2px rgba(255,255,255,0.68),
-    inset 0 -2.5px 4px rgba(80,62,25,0.58);
-}
-.kbtn-shift:active, .kbtn-shift.pressed {
-  box-shadow:
-    0 1px 0 #5b4922,
-    0 2px 4px rgba(0,0,0,0.75),
-    inset 0 2px 4px rgba(80,62,25,0.62);
-}
-.kbtn-shift.shift-active {
-  box-shadow:
-    0 3px 0 #5b4922,
-    0 0 14px rgba(235,212,152,0.82),
-    inset 0 1.8px 2.2px rgba(255,255,255,0.78);
-  filter: brightness(1.08);
-}
-
-.kbtn-func {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 24%, #5a5c63 0%, #3d3e44 58%, #28292e 100%);
-  color: #f0f2f5;
-  box-shadow:
-    0 3.5px 0 #1b1c20,
-    0 5.5px 7px rgba(0,0,0,0.82),
-    inset 0 1.6px 2px rgba(255,255,255,0.25),
-    inset 0 -2px 3.5px rgba(0,0,0,0.48);
-}
-.kbtn-func:active, .kbtn-func.pressed {
-  box-shadow:
-    0 1px 0 #1b1c20,
-    0 2px 3px rgba(0,0,0,0.7),
-    inset 0 2px 4px rgba(0,0,0,0.52);
-}
-.fx-glyph {
-  font-family: 'Times New Roman', Georgia, serif;
-  font-style: italic;
-  font-size: 14px;
-  letter-spacing: -0.3px;
-}
-
-/* SHIFT Gold Legends with signature Casio └ elbow tick */
-.shift-legend {
-  width: 100%;
-  height: 15px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding-left: 2px;
-  margin-bottom: 2px;
-  position: relative;
-}
-.shift-legend.shift-empty { visibility: hidden; }
-.shift-legend .sl-txt {
-  position: relative;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--gold);
-  line-height: 1;
-  letter-spacing: 0.1px;
-  padding-left: 4px;
-  white-space: nowrap;
-}
-.shift-legend .sl-txt::before {
+.kbtn::before {
   content: "";
   position: absolute;
-  left: -1px;
-  bottom: -2px;
-  width: 3.5px;
-  height: 4.5px;
-  border-left: 1px solid var(--gold-dim);
-  border-bottom: 1px solid var(--gold-dim);
-  opacity: 0.85;
+  inset: 0;
+  opacity: 0;
+  background: url("assets/calculator-pressed.webp") no-repeat;
+  background-size: calc(1120 * var(--u)) calc(2140 * var(--u));
+  background-position:
+    calc((440 - var(--x) + var(--rx) + var(--m)) * var(--u))
+    calc((-50 - var(--y) + var(--ry) + var(--m)) * var(--u));
+  transition: opacity 0.07s ease-out;
 }
-.sl-txt.sl-math {
-  font-family: 'Times New Roman', Georgia, serif;
-  font-style: italic;
-  font-size: 11px;
-}
-.sl-txt.sl-approx { font-size: 12px; }
-.sl-mixed { display: inline-flex; align-items: center; gap: 1px; font-size: 7.5px; }
-.sl-frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 0.8; font-size: 6px; border-top: none; }
-.sl-frac span:first-child { border-bottom: 0.8px solid var(--gold); padding-bottom: 0.5px; }
-.sl-nroot { font-size: 8.5px; }
-.sl-nroot sup { font-size: 5.5px; }
+.kbtn:active::before, .kbtn.pressed::before { opacity: 1; transition-duration: 0.015s; }
+.kbtn:focus-visible { box-shadow: inset 0 0 0 2px rgba(230, 207, 150, 0.85); }
 
-/* Zone 3: Scientific Rows (2 x 6) */
-.sci-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px 6px;
-  margin-bottom: 9px;
-}
-
-.kbtn-sci {
-  width: 42px;
-  height: 32px;
-  border-radius: 17px;
-  background: radial-gradient(circle at 36% 24%, #595b62 0%, #3b3c42 58%, #27282d 100%);
-  color: #f2f3f6;
-  font-size: 13.5px;
-  font-weight: 500;
-  box-shadow:
-    0 3.5px 0 #1b1c20,
-    0 5px 7px rgba(0,0,0,0.8),
-    inset 0 1.6px 2px rgba(255,255,255,0.25),
-    inset 0 -2px 3.5px rgba(0,0,0,0.48);
-}
-.kbtn-sci:active, .kbtn-sci.pressed {
-  box-shadow:
-    0 1px 0 #1b1c20,
-    0 2px 3px rgba(0,0,0,0.7),
-    inset 0 2px 4px rgba(0,0,0,0.52);
-}
-.math-italic {
-  font-family: 'Times New Roman', Georgia, serif;
-  font-style: italic;
-  font-size: 19px;
-  line-height: 1;
-}
-.txt-sm { font-size: 13.5px; font-weight: 600; letter-spacing: -0.2px; }
-.txt-paren { font-size: 18px; font-weight: 500; }
-
-.frac-glyph {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  gap: 1.5px;
-}
-.fg-top { font-size: 7px; line-height: 0.8; }
-.fg-bar { width: 13px; height: 1.5px; background: currentColor; }
-.fg-bot { font-size: 7px; line-height: 0.8; }
-
-.pow-glyph { display: inline-flex; align-items: flex-start; line-height: 1; }
-.pg-base { font-size: 11px; transform: translateY(2px); }
-.pg-exp { font-size: 7.5px; transform: translateY(-4px); margin-left: 1px; }
-.pg-num { font-size: 10px; font-weight: 700; transform: translateY(-4.5px); }
-
-.logb-glyph { font-size: 11px; font-weight: 600; letter-spacing: -0.3px; }
-.lb-sub { font-size: 6px; vertical-align: -2px; margin: 0 0.5px; }
-.lb-arg { font-size: 8px; vertical-align: 0; }
-
-/* Zone 4: Main Numeric & Operator Pad (4 x 5) */
-.num-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px 8px;
-  flex: 1;
-  align-content: start;
-}
-.shift-num {
-  height: 13px;
-  padding-left: 3px;
-  margin-bottom: 1px;
-}
-.kbtn-num {
-  width: 52px;
-  height: 40px;
-  border-radius: 21px;
-  background: radial-gradient(circle at 35% 22%, #7c7f86 0%, #5c5e64 56%, #414348 100%);
-  color: #f5f6f8;
-  font-size: 20.5px;
-  font-weight: 500;
-  box-shadow:
-    0 4px 0 #2a2b30,
-    0 6px 9px rgba(0,0,0,0.85),
-    inset 0 1.8px 2.2px rgba(255,255,255,0.3),
-    inset 0 -2.5px 4px rgba(0,0,0,0.42);
-}
-.kbtn-num:active, .kbtn-num.pressed {
-  box-shadow:
-    0 1px 0 #2a2b30,
-    0 2px 4px rgba(0,0,0,0.74),
-    inset 0 2px 4.5px rgba(0,0,0,0.48);
-}
-.kbtn-op { font-size: 24px; font-weight: 400; }
-.kbtn-ac { font-size: 18px; font-weight: 600; letter-spacing: 0.2px; }
-.kbtn-exe { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
-.kbtn-dot { font-size: 26px; font-weight: 800; line-height: 1; }
-.kbtn-exp { font-size: 14px; font-weight: 600; }
-.exp-glyph { display: inline-flex; align-items: baseline; letter-spacing: -0.5px; }
-.exp-sq { font-size: 7px; transform: translateY(-7px); margin-left: 0.5px; }
-.kbtn-format { font-size: 10px; }
-.format-ring { display: block; color: #f3f4f6; }
+/* Two halves of one rocker: fade the pressed half out towards the middle */
+.kbtn-pgup { border-radius: 999px 999px 0 0; }
+.kbtn-pgdn { border-radius: 0 0 999px 999px; }
+.kbtn-pgup::before { bottom: calc(11 * var(--u)); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.kbtn-pgdn::before { -webkit-mask-image: linear-gradient(transparent 10%, #000 45%); mask-image: linear-gradient(transparent 10%, #000 45%); }
 
 /* Keyboard Help Modal */
 .help-modal {

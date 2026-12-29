@@ -1494,9 +1494,9 @@
       canvas.width = (qr.size + q * 2) * scale;
       canvas.height = (qr.size + q * 2) * scale;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#d9e6de';
+      ctx.fillStyle = '#c8d2c6';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#0f1713';
+      ctx.fillStyle = '#161b18';
       for (let r = 0; r < qr.size; r++) {
         for (let c = 0; c < qr.size; c++) {
           if (qr.grid[r][c] === 1) ctx.fillRect((c + q) * scale, (r + q) * scale, scale, scale);

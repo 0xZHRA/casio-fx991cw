@@ -10,7 +10,8 @@ The Casio fx-991CW ClassWiz scientific calculator, in your browser.
 - Exact answers: fractions, roots and π, with decimal, polar and engineering formats
 - 47 built-in scientific constants
 - Works with your keyboard (press `?` for the shortcuts)
-- 3D look and key sounds, both can be turned off
+- Looks like the real thing: a rendered body with keys that move when pressed
+- Very quiet key sounds, which you can turn off
 
 ## Run it locally
 

@@ -50,7 +50,7 @@
       id: 'complex',
       name: 'Complex',
       short: 'CMPLX',
-      icon: `<svg viewBox="0 0 44 24" fill="currentColor"><rect x="10" y="3" width="12" height="18" fill="currentColor"/><text x="16" y="17" text-anchor="middle" fill="#d3e2d9" font-family="Times New Roman,serif" font-style="italic" font-weight="900" font-size="16">i</text><path d="M25 18h10M25 18l9-12" stroke="currentColor" stroke-width="2.1" fill="none"/><path d="M30 18a5 5 0 0 0-2-4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>`
+      icon: `<svg viewBox="0 0 44 24" fill="currentColor"><rect x="10" y="3" width="12" height="18" fill="currentColor"/><text x="16" y="17" text-anchor="middle" fill="#c8d2c6" font-family="Times New Roman,serif" font-style="italic" font-weight="900" font-size="16">i</text><path d="M25 18h10M25 18l9-12" stroke="currentColor" stroke-width="2.1" fill="none"/><path d="M30 18a5 5 0 0 0-2-4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>`
     },
     {
       id: 'basen',
@@ -80,7 +80,7 @@
       id: 'mathbox',
       name: 'Math Box',
       short: 'MBOX',
-      icon: `<svg viewBox="0 0 44 24" fill="none" stroke="currentColor"><rect x="11" y="3" width="12" height="12" rx="1.5" stroke-width="1.8"/><circle cx="14.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="17" cy="9" r="1.1" fill="currentColor"/><circle cx="19.5" cy="11.5" r="1.1" fill="currentColor"/><rect x="21" y="9" width="12" height="12" rx="1.5" fill="currentColor" stroke-width="1.4"/><circle cx="24.5" cy="12.5" r="1.2" fill="#d3e2d9"/><circle cx="29.5" cy="17.5" r="1.2" fill="#d3e2d9"/></svg>`
+      icon: `<svg viewBox="0 0 44 24" fill="none" stroke="currentColor"><rect x="11" y="3" width="12" height="12" rx="1.5" stroke-width="1.8"/><circle cx="14.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="17" cy="9" r="1.1" fill="currentColor"/><circle cx="19.5" cy="11.5" r="1.1" fill="currentColor"/><rect x="21" y="9" width="12" height="12" rx="1.5" fill="currentColor" stroke-width="1.4"/><circle cx="24.5" cy="12.5" r="1.2" fill="#c8d2c6"/><circle cx="29.5" cy="17.5" r="1.2" fill="#c8d2c6"/></svg>`
     }
   ];
 
