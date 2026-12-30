@@ -177,12 +177,18 @@
     } catch {}
   }
 
+  const SOUNDS = ['Quiet', 'Loud', 'Off'];
+  const VIEWS = ['Full', 'Compact', 'Wide'];
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const p = JSON.parse(raw);
       if (p.settings) S.settings = Object.assign({}, CW.DEFAULT_SETTINGS, p.settings);
+      // Older versions saved 'On'
+      if (!SOUNDS.includes(S.settings.clickSound)) S.settings.clickSound = 'Quiet';
+      if (!VIEWS.includes(S.settings.view)) S.settings.view = 'Full';
       if (p.vars) S.vars = Object.assign({}, S.vars, p.vars);
       if (p.ans !== undefined) S.ans = p.ans;
       if (typeof p.ansBaseN === 'number') S.ansBaseN = p.ansBaseN;
@@ -229,24 +235,83 @@
   }
 
   function updateSoundIcons() {
-    const on = S.settings.clickSound === 'On';
-    $('util-sound-on').hidden = !on;
-    $('util-sound-off').hidden = on;
+    const mode = S.settings.clickSound;
+    $('util-sound').dataset.sound = mode;
+    $('util-sound-label').textContent = mode;
+    $('util-sound').setAttribute('aria-label', `Key sound: ${mode}. Change`);
+    $('util-sound').title = 'Key sound: quiet, loud or off';
   }
 
-  // ==================== RESPONSIVE AUTO-SCALE ====================
+  // ==================== VIEW & FIT ====================
+  // Full = the whole calculator, Compact = no solar panel or name, Wide = screen beside the numbers.
+  const elStage = $('calc-stage');
+  const elCalc = $('calculator');
+  const elBar = $('toolbar');
+  const isShort = () => elStage.clientWidth > elStage.clientHeight && elStage.clientHeight <= 500;
+  const isTall = () => elStage.clientWidth < elStage.clientHeight;
+
+  function currentView() {
+    if (isShort()) return 'Wide'; // a phone on its side: nothing else is big enough to use
+    if (S.settings.view === 'Wide' && isTall()) return 'Compact';
+    return S.settings.view;
+  }
+
+  // Load a view's pictures before showing it, so the body never flashes empty
+  function preload(view) {
+    const name = 'assets/calculator' + (view === 'Full' ? '' : '-' + view.toLowerCase());
+    return Promise.all([name + '.webp', name + '-pressed.webp'].map(src => {
+      const im = new Image();
+      im.src = src;
+      return im.decode().catch(() => {});
+    }));
+  }
+
+  let viewReady = false;
   function updateScale() {
-    const pad = 16;
-    const sw = (window.innerWidth - pad) / 380;
-    const sh = (window.innerHeight - pad * 1.5) / 799;
-    let scale = Math.max(0.35, Math.min(1.45, Math.min(sw, sh)));
-    // On narrow screens keep a strip free at the top for the corner buttons
-    const strip = (window.innerWidth - 380 * scale) / 2 < 100 ? 34 : 0;
-    if (strip) scale = Math.max(0.35, Math.min(scale, (window.innerHeight - strip - pad) / 799));
-    const top = Math.max(strip, (window.innerHeight - 799 * scale) / 2);
-    const root = document.documentElement.style;
-    root.setProperty('--scale', String(scale.toFixed(4)));
-    root.setProperty('--shift-y', `${(top - (window.innerHeight - 799 * scale) / 2).toFixed(1)}px`);
+    const view = currentView();
+    $('util-view').hidden = isShort();
+    $('util-view-label').textContent = view;
+    $('util-view').setAttribute('aria-label', `View: ${view}. Change`);
+    $('util-view').title = 'Change view: full, compact or wide';
+    if (elCalc.dataset.view !== view) {
+      if (viewReady) { preload(view).then(() => { if (currentView() === view) { elCalc.dataset.view = view; fit(); } }); return; }
+      elCalc.dataset.view = view;
+    }
+    viewReady = true;
+    fit();
+  }
+
+  function fit() {
+    const W = elStage.clientWidth, H = elStage.clientHeight, pad = 12;
+    const cw = elCalc.offsetWidth, ch = elCalc.offsetHeight;
+    const size = (w, h) => Math.max(0.2, Math.min(1.8, w / cw, h / ch));
+    const bar = place => { elBar.dataset.bar = place; return [elBar.offsetWidth, elBar.offsetHeight]; };
+
+    // Best case: the calculator has the whole window and the buttons fit in the free corner.
+    let scale = size(W - pad * 2, H - pad * 2);
+    let left = (W - cw * scale) / 2, top = (H - ch * scale) / 2;
+    const [bw, bh] = bar('corner');
+    if (left < bw + pad + 8 && top < bh + pad * 2) {
+      // Otherwise put them above it or beside it, whichever leaves the calculator bigger.
+      const [, th] = bar('top');
+      const above = size(W - pad, H - th - pad * 2 - 4);
+      const [sw] = bar('side');
+      const beside = size(W - sw - pad * 3, H - pad);
+      if (above >= beside) {
+        bar('top');
+        scale = above;
+        left = (W - cw * scale) / 2;
+        top = th + pad + 4 + (H - th - pad * 2 - 4 - ch * scale) / 2;
+      } else {
+        scale = beside;
+        left = pad + (W - sw - pad * 3 - cw * scale) / 2;
+        top = (H - ch * scale) / 2;
+      }
+    }
+    const st = elCalc.style;
+    st.setProperty('--scale', scale.toFixed(4));
+    st.setProperty('--left', left.toFixed(1) + 'px');
+    st.setProperty('--top', top.toFixed(1) + 'px');
   }
 
   // ==================== STATUS BAR ====================
@@ -482,7 +547,7 @@
           title: 'System Settings',
           items: [
             { label: 'Contrast', sub: `${S.settings.contrast}/9`, arrow: true, action: { sub: 'contrast' } },
-            { label: 'Click Sound', sub: S.settings.clickSound, arrow: true, action: { sub: 'opt', key: 'clickSound', opts: ['On', 'Off'] } },
+            { label: 'Key Sound', sub: S.settings.clickSound, arrow: true, action: { sub: 'opt', key: 'clickSound', opts: SOUNDS } },
             { label: 'MultiLine Font', sub: S.settings.multiLineFont, arrow: true, action: { sub: 'opt', key: 'multiLineFont', opts: ['Normal', 'Small'] } }
           ]
         };
@@ -1080,7 +1145,6 @@
 
   // ==================== EXECUTION & EVALUATION ====================
   function showError(err) {
-    CW.audio.error(S.settings.clickSound === 'On');
     S.screen = 'error';
     S.error = { title: err.title || 'Math ERROR', detail: err.detail || '' };
     render();
@@ -1264,7 +1328,7 @@
 
   function handleKey(key, skipAudio = false) {
     if (!skipAudio) {
-      CW.audio.down(S.settings.clickSound === 'On', key);
+      CW.audio.down(S.settings.clickSound, key);
     }
 
     // Power off / wake
@@ -2228,7 +2292,7 @@
     activePointerBtn = null;
     activePointerKey = null;
     btn.classList.remove('pressed');
-    CW.audio.up(S.settings.clickSound === 'On', key);
+    CW.audio.up(S.settings.clickSound, key);
   }
 
   $('keypad').addEventListener('pointerdown', (e) => {
@@ -2240,7 +2304,7 @@
     activePointerBtn = btn;
     activePointerKey = key;
     btn.classList.add('pressed');
-    CW.audio.down(S.settings.clickSound === 'On', key);
+    CW.audio.down(S.settings.clickSound, key);
     handleKey(key, true);
   });
   window.addEventListener('pointerup', releasePointerBtn);
@@ -2356,7 +2420,7 @@
     const btn = !mapped.includes(':') ? document.querySelector(`.kbtn[data-key="${mapped}"]`) : null;
     if (btn) btn.classList.add('pressed');
     if (!e.repeat) heldKeys.set(e.code || e.key, { mapped, btn });
-    CW.audio.down(S.settings.clickSound === 'On', mapped);
+    CW.audio.down(S.settings.clickSound, mapped);
     handleKey(mapped, true);
   });
 
@@ -2365,22 +2429,30 @@
     if (!entry) return;
     heldKeys.delete(e.code || e.key);
     if (entry.btn) entry.btn.classList.remove('pressed');
-    CW.audio.up(S.settings.clickSound === 'On', entry.mapped);
+    CW.audio.up(S.settings.clickSound, entry.mapped);
   });
 
   // Utility Strip
   $('util-copy').addEventListener('click', copyCurrentResult);
   $('util-sound').addEventListener('click', () => {
-    S.settings.clickSound = S.settings.clickSound === 'On' ? 'Off' : 'On';
+    S.settings.clickSound = SOUNDS[(SOUNDS.indexOf(S.settings.clickSound) + 1) % SOUNDS.length];
     updateSoundIcons();
+    fit();
     saveState();
-    showToast('Sound: ' + S.settings.clickSound);
+    CW.audio.down(S.settings.clickSound, '5'); // let them hear the new level
+  });
+  $('util-view').addEventListener('click', () => {
+    const list = VIEWS.filter(v => v !== 'Wide' || !isTall());
+    S.settings.view = list[(list.indexOf(currentView()) + 1) % list.length];
+    saveState();
+    updateScale();
   });
   $('util-help').addEventListener('click', () => { $('help-modal').hidden = false; });
   $('help-close').addEventListener('click', () => { $('help-modal').hidden = true; });
   $('help-modal').addEventListener('click', (e) => { if (e.target === $('help-modal')) $('help-modal').hidden = true; });
 
   window.addEventListener('resize', updateScale);
+  $('keypad').addEventListener('contextmenu', e => e.preventDefault()); // no menu on a long press
 
   // Inject PWA manifest & register Service Worker only on http(s) to avoid file:// CORS errors
   if (location.protocol === 'http:' || location.protocol === 'https:') {

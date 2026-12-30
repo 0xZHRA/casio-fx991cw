@@ -22,6 +22,13 @@ const MODEL = (() => {
   ['ANS', 'SIN', 'COS', 'TAN', 'LPAREN', 'RPAREN'].forEach((k, i) => keys.push({ k, x: C[i], y: 1283.5, r: 43.5, t: 4 }));
   [['7', '8', '9', 'DEL', 'AC'], ['4', '5', '6', 'MUL', 'DIV'], ['1', '2', '3', 'ADD', 'SUB'], ['0', 'DOT', 'EXP', 'FORMAT', 'EXE']]
     .forEach((row, j) => row.forEach((k, i) => keys.push({ k, x: N[i], y: R[j], r: 55.5, t: 3 })));
-  return { x0: 440, y0: -50, w: 1120, h: 2140, lcd: { x: 640, y: 331, w: 721, h: 290 }, solar: { x: 953, y: 104, w: 399, h: 176 }, keys };
+  // Three bodies. x/y/w/h: rendered area. body: left, top, right, bottom, top radius, bottom radius.
+  // a and b shift the two halves of the front (display and arrows; functions and numbers), which meet at y = cut.
+  const views = {
+    full: { x: 440, y: -50, w: 1120, h: 2140, body: [549, 52, 1451, 1948, 136, 136], a: [0, 0], b: [0, 0] },
+    compact: { x: 440, y: 133, w: 1120, h: 1957, body: [549, 235, 1451, 1948, 110, 136], a: [0, 0], b: [0, 0] },
+    wide: { x: -110, y: -90, w: 1973, h: 1125, body: [0, 0, 1753, 905, 120, 120], a: [-549, -255], b: [305, -1042] }
+  };
+  return { views, cut: 1098, x0: 440, y0: -50, w: 1120, h: 2140, lcd: { x: 640, y: 331, w: 721, h: 290 }, solar: { x: 953, y: 104, w: 399, h: 176 }, keys };
 })();
 if (typeof module !== 'undefined') module.exports = MODEL;

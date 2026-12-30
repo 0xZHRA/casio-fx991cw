@@ -7,9 +7,16 @@
 <script>
 // Path traces the calculator as a height field, seen straight from above.
 // All coordinates are model units (about 11.7 units = 1 mm).
+const VIEW = new URLSearchParams(location.search).get('view') || 'full', V = MODEL.views[VIEW];
+const f1 = n => Number(n).toFixed(2), v2 = (a, b) => `vec2(${f1(a)},${f1(b)})`, [BL, BT, BR, BB, RT, RB] = V.body;
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-const vec2 ORG=vec2(${MODEL.x0}.,${MODEL.y0}.), EXT=vec2(${MODEL.w}.,${MODEL.h}.);
+const vec2 ORG=${v2(V.x, V.y)}, EXT=${v2(V.w, V.h)};
+const vec2 ORG0=${v2(MODEL.x0, MODEL.y0)}, EXT0=${v2(MODEL.w, MODEL.h)};
+const vec2 BC=${v2((BL + BR) / 2, (BT + BB) / 2)}, BH=${v2((BR - BL) / 2, (BB - BT) / 2)};
+const vec2 DA=${v2(...V.a)}, DB=${v2(...V.b)};
+const float RT=${f1(RT)}, RB=${f1(RB)}, CUT=${f1(MODEL.cut)};
+const bool FULL=${VIEW === 'full'}, WIDE=${VIEW === 'wide'};
 `;
 const VS = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
@@ -25,20 +32,22 @@ float smin(float a,float b,float k){float h=max(k-abs(a-b),0.);return min(a,b)-h
 void main(){
   vec2 p=ORG+vec2(gl_FragCoord.x,gl_FragCoord.y)/uS;
   float h=0.; float id=0.; vec3 a=vec3(.035);
-  float d0=rr(p-vec2(1000.,1000.),vec2(451.,948.),136.);
-  float d1=rr(p-vec2(1000.5,1000.5),vec2(422.5,920.5),110.);
+  float cr=p.y<BC.y?RT:RB; float d0=rr(p-BC,BH,cr);
+  float d1=rr(p-BC,BH-28.,cr-26.);
   if(d0<0.){
     float t=clamp(-d0/15.,0.,1.); h=88.+20.*sqrt(1.-(1.-t)*(1.-t)); id=1.; a=vec3(.0054);
     // moulded clips on the short edges
-    float n=min(min(abs(p.x-885.),abs(p.x-1112.)),1e3);
-    if(abs(p.y-1000.)>921.&&n<9.) h+=2.6*smoothstep(9.,6.,n);
+    float n=min(abs(p.x-BC.x+114.),abs(p.x-BC.x-112.));
+    if(abs(p.y-BC.y)>BH.y-27.&&n<9.) h+=2.6*smoothstep(9.,6.,n);
     if(d1<7.) h=mix(h,86.,smoothstep(7.,4.,d1));
     if(d1<4.) {id=11.;a=vec3(.004);}
   }
+  bool A=WIDE?p.x<858.:p.y<CUT; p-=A?DA:DB; // now in the original front's coordinates
+  bool ok=!WIDE||(p.y<CUT)==A;
   vec2 lq=p; bool onKey=false;
   if(d1<0.){
     float t=clamp(-d1/52.,0.,1.); float F=104.+17.*sin(t*1.5707963);
-    h=F; id=2.; a=vec3(.0066);
+    h=F; id=2.; a=vec3(.0066); if(!ok) p=vec2(-1e4);
     // display module, sunk slightly into the face
     float dm=rr(p-vec2(998.5,499.),vec2(383.5,186.),28.);
     h-=3.6*smoothstep(3.,-4.,dm);
@@ -47,6 +56,7 @@ void main(){
     if(dl<0.){h=108.; id=7.; a=vec3(.42,.49,.415);
       if(dl>-2.5){a*=.35;} }
     float ds=rr(p-vec2(1152.5,192.),vec2(199.5,88.),27.);
+    if(!FULL) ds=99.;
     h-=1.5*smoothstep(4.,0.,ds);
     if(ds<0.){h=113.; id=8.; a=vec3(.030,.0105,.0095);
       float cx=(p.x-953.)/99.75; float e=abs(fract(cx+.5)-.5)*99.75;
@@ -59,7 +69,7 @@ void main(){
     h-=13.*smoothstep(2.,-3.5,dc);
     float base=F;
     for(int i=0;i<${K.length};i++){
-      vec4 k=uK[i]; float ty=floor(k.w); float len=fract(k.w)*1000.;
+      vec4 k=uK[i]; if(WIDE&&(k.y<CUT)!=A) continue; float ty=floor(k.w); float len=fract(k.w)*1000.;
       vec2 q=p-k.xy; float pr=uPress; float sc=mix(1.,.965,pr);
       vec2 qk=q/sc; vec2 qs=vec2(qk.x,qk.y-clamp(qk.y,-len,len));
       vec2 qo=vec2(q.x,q.y-clamp(q.y,-len,len));
@@ -83,7 +93,7 @@ void main(){
       }
     }
   }
-  vec4 L=texture(uLeg,(lq-ORG)/EXT);
+  vec4 L=texture(uLeg,(lq-ORG0)/EXT0); if(!ok||(!FULL&&lq.y<298.)) L=vec4(0);
   if(d1<0.&&id!=7.&&id!=8.&&id!=11.){
     h-=L.b*4.6; a*=1.-.86*L.b;
     if(id!=6.){
@@ -141,7 +151,7 @@ void main(){
   vec2 xy=ORG+(gl_FragCoord.xy+j)/uR;
   vec3 pos=vec3(xy,hh(xy)); vec4 m=texture(uM,(xy-ORG)/EXT); float id=floor(m.a*16.+.5);
   float cov=id>.5?1.:0.;
-  vec3 v=normalize(vec3(1000.,1000.,4200.)-pos), thr=vec3(1.), L=vec3(0.);
+  vec3 v=normalize(vec3(BC,4200.)-pos), thr=vec3(1.), L=vec3(0.);
   for(int b=0;b<4;b++){
     vec3 n=nrm(pos.xy,id); if(dot(n,v)<.02) n=normalize(n+v*(.04-dot(n,v)));
     vec3 al=m.rgb*m.rgb; float ro=id<.5?.8:id<1.5?.55:id<2.5?.46:id<3.5?.40:id<4.5?.40:id<5.5?.42:id<6.5?.36:id<7.5?.07:id<8.5?.06:id<10.5?.42:.8;
@@ -207,8 +217,8 @@ function bind(p, name, t, u) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture
 
 window.renderCalc = async function ({ scale = 1.2, spp = 64, press = 0, geo = 2.4 }) {
   await document.fonts.ready;
-  const W = Math.round(MODEL.w * scale), H = Math.round(MODEL.h * scale);
-  const gw = Math.round(MODEL.w * geo), gh = Math.round(MODEL.h * geo);
+  const W = Math.round(V.w * scale), H = Math.round(V.h * scale);
+  const gw = Math.round(V.w * geo), gh = Math.round(V.h * geo);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');

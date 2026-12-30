@@ -1,4 +1,4 @@
-"""Turns the two renders into the page's images. Usage: python pack.py RENDER_DIR"""
+"""Turns renders into the page's images. Usage: python pack.py RENDER_DIR VIEW [VIEW ...]"""
 import json, pathlib, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -7,23 +7,34 @@ from PIL import Image
 here = pathlib.Path(__file__).resolve().parent
 src, dst = pathlib.Path(sys.argv[1]), here.parent / "assets"
 M = json.loads(subprocess.check_output(["node", "-p", "JSON.stringify(require('./model.js'))"], cwd=here))
-up = Image.open(src / "up.png")
-s = up.width / M["w"]
 
-# Keep only the pressed keys and the gap around them, with a soft edge.
-down = np.array(Image.open(src / "down.png"))
-yy, xx = np.mgrid[0:down.shape[0], 0:down.shape[1]]
-x, y = xx / s + M["x0"], yy / s + M["y0"]
-mask = np.zeros(x.shape)
-for k in M["keys"]:
-    n = k.get("len", 0)
-    dy = y - k["y"]
-    d = np.hypot(x - k["x"], dy - np.clip(dy, -n, n)) - k["r"]
-    mask = np.maximum(mask, np.clip((11 - d) / 4, 0, 1))
-down[..., 3] = (down[..., 3] * mask).astype("uint8")
-down[mask == 0] = 0
-jobs = {"calculator": up, "calculator-pressed": Image.fromarray(down)}
+
+def pressed(view):
+    """Keep only the pressed keys and the gap around them, with a soft edge."""
+    V = M["views"][view]
+    px = np.array(Image.open(src / f"{view}-down.png"))
+    s = px.shape[1] / V["w"]
+    yy, xx = np.mgrid[0:px.shape[0], 0:px.shape[1]].astype("float32")
+    x, y = xx / s + V["x"], yy / s + V["y"]
+    mask = np.zeros(x.shape, "float32")
+    for k in M["keys"]:
+        n = k.get("len", 0)
+        ox, oy = V["a"] if k["y"] < M["cut"] else V["b"]
+        dy = y - k["y"] - oy
+        d = np.hypot(x - k["x"] - ox, dy - np.clip(dy, -n, n)) - k["r"]
+        mask = np.maximum(mask, np.clip((11 - d) / 4, 0, 1))
+    px[..., 3] = (px[..., 3] * mask).astype("uint8")
+    px[mask == 0] = 0
+    return Image.fromarray(px)
+
+
+def save(job):
+    view, down = job
+    name = "calculator" + ("" if view == "full" else "-" + view) + ("-pressed" if down else "")
+    im = pressed(view) if down else Image.open(src / f"{view}-up.png")
+    im.save(dst / f"{name}.webp", quality=82, method=6, alpha_quality=90)
+    return f"{name} {im.size} {(dst / (name + '.webp')).stat().st_size // 1024} KB"
+
+
 with ThreadPoolExecutor() as ex:
-    list(ex.map(lambda n: jobs[n].save(dst / f"{n}.webp", quality=84, method=6, alpha_quality=90), jobs))
-for n in jobs:
-    print(n, (dst / f"{n}.webp").stat().st_size // 1024, "KB")
+    print(*ex.map(save, [(v, d) for v in sys.argv[2:] for d in (False, True)]), sep="\n")

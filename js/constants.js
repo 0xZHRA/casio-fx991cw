@@ -293,7 +293,8 @@
     decimalMark: 'Dot',         // 'Dot' | 'Comma'
     digitSeparator: 'Off',      // 'Off' | 'On'
     contrast: 5,                // 1..9
-    clickSound: 'On',           // 'On' | 'Off'
+    clickSound: 'Quiet',        // 'Quiet' | 'Loud' | 'Off'
+    view: 'Full',               // 'Full' | 'Compact' | 'Wide'
     multiLineFont: 'Normal'     // 'Normal' | 'Small'
   };
 

@@ -1,4 +1,4 @@
-const CACHE = 'casio-fx991cw-v3';
+const CACHE = 'casio-fx991cw-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,10 @@ const ASSETS = [
   './assets/icon.svg',
   './assets/calculator.webp',
   './assets/calculator-pressed.webp',
+  './assets/calculator-compact.webp',
+  './assets/calculator-compact-pressed.webp',
+  './assets/calculator-wide.webp',
+  './assets/calculator-wide-pressed.webp',
   './js/constants.js',
   './js/audio.js',
   './js/math-core.js',

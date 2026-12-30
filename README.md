@@ -11,7 +11,9 @@ The Casio fx-991CW ClassWiz scientific calculator, in your browser.
 - 47 built-in scientific constants
 - Works with your keyboard (press `?` for the shortcuts)
 - Looks like the real thing: a rendered body with keys that move when pressed
-- Very quiet key sounds, which you can turn off
+- Three views: full, compact (no solar panel or name) and wide (for laptops)
+- Works on phones, upright or sideways
+- Realistic key sounds: quiet, loud or off
 
 ## Run it locally
 

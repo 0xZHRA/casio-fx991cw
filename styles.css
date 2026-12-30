@@ -29,46 +29,57 @@ html, body {
   -webkit-user-select: none;
 }
 
-/* Outer-backdrop discreet micro-controls */
-.utility-strip {
-  position: fixed;
-  top: 8px;
-  right: 8px;
+/* Page controls. data-bar says where they fit: corner, top or side (set in updateScale). */
+.toolbar {
+  position: absolute;
   z-index: 40;
   display: flex;
-  gap: 4px;
-  opacity: 0.45;
-  transition: opacity 0.15s ease;
+  gap: 6px;
 }
-.utility-strip:hover, .utility-strip:focus-within { opacity: 1; }
-.util-btn {
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 7px;
-  background: rgba(25,26,30,0.8);
-  color: #cfd2d6;
-  display: grid;
-  place-items: center;
+.toolbar[data-bar="corner"] { top: 12px; right: 12px; }
+.toolbar[data-bar="top"] { top: 8px; left: 50%; transform: translateX(-50%); }
+.toolbar[data-bar="side"] { right: 10px; top: 50%; transform: translateY(-50%); flex-direction: column; }
+.tool {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #75777c;
+  border-radius: 10px;
+  background: #1f2022;
+  color: #f4f4f5;
+  font: 600 14px/1 'Segoe UI', system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
   cursor: pointer;
-  padding: 0;
-  backdrop-filter: blur(4px);
+  touch-action: manipulation;
 }
-.util-btn svg[hidden] { display: none !important; }
-.util-btn:hover { background: rgba(55,57,64,0.95); color: #fff; }
-.util-q { font-size: 13px; font-weight: 700; line-height: 1; }
+.tool svg { flex: none; }
+/* Name the setting where there is room for it */
+.toolbar:not([data-bar="corner"]) .tool-name { display: none; }
+.tool:active { background: #34363a; }
+.tool:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tool[hidden] { display: none; }
+@media (hover: hover) { .tool:hover { background: #2d2f32; border-color: #a5a7ab; } }
+.toolbar[data-bar="side"] .tool { flex-direction: column; gap: 4px; width: 72px; height: 54px; padding: 0; font-size: 12px; }
+/* A touch-only device has no keyboard to show shortcuts for */
+@media (hover: none) and (pointer: coarse) { #util-help { display: none; } }
+.snd-0, .snd-1, .snd-2 { display: none; }
+[data-sound="Quiet"] .snd-1, [data-sound="Loud"] .snd-1, [data-sound="Loud"] .snd-2, [data-sound="Off"] .snd-0 { display: inline; }
 
 .toast {
   position: fixed;
-  bottom: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   background: rgba(18, 20, 23, 0.94);
   color: #e6e8ec;
   border: 1px solid rgba(224,201,146,0.35);
-  padding: 5px 12px;
+  padding: 9px 16px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.2px;
   opacity: 0;
@@ -78,38 +89,55 @@ html, body {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Stage: the calculator scales to fit the window */
+/* Stage: the part of the window clear of notches and rounded corners */
 .calc-stage {
   position: fixed;
-  inset: 0;
-  overflow: hidden;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
 }
 
+/* Each view is its own render. Numbers are model units from render/model.js:
+   bx by bw bh = body, ix iy iw ih = image, a and b = shift of the display half and the number half. */
 .calculator {
+  --bx: 549; --by: 52; --bw: 902; --bh: 1896;
+  --ix: 440; --iy: -50; --iw: 1120; --ih: 2140;
+  --ax: 0; --ay: 0; --sx: 0; --sy: 0;
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(902 * var(--u));
-  height: calc(1896 * var(--u));
-  transform: translate(-50%, calc(-50% + var(--shift-y, 0px))) scale(var(--scale));
+  left: 0;
+  top: 0;
+  width: calc(var(--bw) * var(--u));
+  height: calc(var(--bh) * var(--u));
+  transform-origin: 0 0;
+  transform: translate(var(--left, 0px), var(--top, 0px)) scale(var(--scale));
+  -webkit-touch-callout: none;
+}
+.calculator[data-view="Compact"] { --by: 235; --bh: 1713; --iy: 133; --ih: 1957; }
+.calculator[data-view="Wide"] {
+  --bx: 0; --by: 0; --bw: 1753; --bh: 905;
+  --ix: -110; --iy: -90; --iw: 1973; --ih: 1125;
+  --ax: -549; --ay: -255; --sx: 305; --sy: -1042;
 }
 
 /* The image includes the shadow, so it is larger than the body. */
 .calc-photo {
   position: absolute;
-  left: calc(-109 * var(--u));
-  top: calc(-102 * var(--u));
-  width: calc(1120 * var(--u));
-  height: calc(2140 * var(--u));
-  max-width: none;
+  left: calc((var(--ix) - var(--bx)) * var(--u));
+  top: calc((var(--iy) - var(--by)) * var(--u));
+  width: calc(var(--iw) * var(--u));
+  height: calc(var(--ih) * var(--u));
+  background: url("assets/calculator.webp") 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
+[data-view="Compact"] .calc-photo { background-image: url("assets/calculator-compact.webp"); }
+[data-view="Wide"] .calc-photo { background-image: url("assets/calculator-wide.webp"); }
 
 /* Live screen, lined up with the window in the image */
 .lcd-glass {
   position: absolute;
-  left: calc(91 * var(--u));
-  top: calc(279 * var(--u));
+  left: calc((640 + var(--ax) - var(--bx)) * var(--u));
+  top: calc((331 + var(--ay) - var(--by)) * var(--u));
   width: calc(721 * var(--u));
   height: calc(290 * var(--u));
   border-radius: calc(19 * var(--u));
@@ -810,9 +838,11 @@ html, body {
 /* Invisible buttons over the image. Pressing one shows that key from the pressed render. */
 .kbtn {
   --m: 11; /* include the gap around the key */
+  --dx: var(--ax);
+  --dy: var(--ay);
   position: absolute;
-  left: calc((var(--x) - var(--rx) - var(--m) - 549) * var(--u));
-  top: calc((var(--y) - var(--ry) - var(--m) - 52) * var(--u));
+  left: calc((var(--x) + var(--dx) - var(--rx) - var(--m) - var(--bx)) * var(--u));
+  top: calc((var(--y) + var(--dy) - var(--ry) - var(--m) - var(--by)) * var(--u));
   width: calc((var(--rx) + var(--m)) * 2 * var(--u));
   height: calc((var(--ry) + var(--m)) * 2 * var(--u));
   margin: 0;
@@ -830,12 +860,15 @@ html, body {
   inset: 0;
   opacity: 0;
   background: url("assets/calculator-pressed.webp") no-repeat;
-  background-size: calc(1120 * var(--u)) calc(2140 * var(--u));
+  background-size: calc(var(--iw) * var(--u)) calc(var(--ih) * var(--u));
   background-position:
-    calc((440 - var(--x) + var(--rx) + var(--m)) * var(--u))
-    calc((-50 - var(--y) + var(--ry) + var(--m)) * var(--u));
+    calc((var(--ix) - var(--x) - var(--dx) + var(--rx) + var(--m)) * var(--u))
+    calc((var(--iy) - var(--y) - var(--dy) + var(--ry) + var(--m)) * var(--u));
   transition: opacity 0.07s ease-out;
 }
+.kbtn.low { --dx: var(--sx); --dy: var(--sy); }
+[data-view="Compact"] .kbtn::before { background-image: url("assets/calculator-compact-pressed.webp"); }
+[data-view="Wide"] .kbtn::before { background-image: url("assets/calculator-wide-pressed.webp"); }
 .kbtn:active::before, .kbtn.pressed::before { opacity: 1; transition-duration: 0.015s; }
 .kbtn:focus-visible { box-shadow: inset 0 0 0 2px rgba(230, 207, 150, 0.85); }
 
